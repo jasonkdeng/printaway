@@ -5,7 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 
 function ObjectMesh({ slug }: { slug: string }) {
-  const { scene } = useGLTF(`/models/${slug}-r01.glb`, false, false);
+  const { scene } = useGLTF(`/models/${slug}-${slug === "desk-tray" ? "r02" : "r01"}.glb`, false, false);
   return <>
     <color attach="background" args={["#0A0A0B"]} />
     <Bounds fit clip observe margin={1.22} maxDuration={0}>

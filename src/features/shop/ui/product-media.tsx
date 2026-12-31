@@ -15,9 +15,10 @@ class ViewerBoundary extends Component<{children: ReactNode; fallback: ReactNode
 export function ProductMedia({ slug, name }: { slug: string; name: string }) {
   const [view, setView] = useState("Overview");
   const [supported, setSupported] = useState(true);
+  const alternate = slug === "desk-tray" ? "Stacked" : "Side";
   const poster = <Image width={1200} height={1000} sizes="(min-width: 768px) 50vw, 100vw"
-    className="h-auto w-full" alt={name + (view === "Side" ? " from above and to the left" : " in three-quarter view")}
-    src={`/images/${slug}${view === "Side" ? "-side" : ""}.webp`} />;
+    className="h-auto w-full" alt={view === "Stacked" ? "Two desk trays stacked with the lower front opening accessible" : name + (view === "Side" ? " from above and to the left" : " in three-quarter view")}
+    src={`/images/${slug}${view === alternate ? "-side" : ""}.webp`} />;
   return <figure>
     <div className="relative grid aspect-[6/5] place-items-center">
       {poster}
@@ -27,7 +28,7 @@ export function ProductMedia({ slug, name }: { slug: string; name: string }) {
         </ViewerBoundary>}
     </div>
     <figcaption className="mt-4 flex flex-wrap items-center gap-2">
-      {["Overview", "Side", "Rotate"].map(label => <button type="button" key={label}
+      {["Overview", alternate, "Rotate"].map(label => <button type="button" key={label}
         aria-pressed={label === view} className="min-h-11 cursor-pointer border border-aluminum px-4 text-bone aria-pressed:bg-bone aria-pressed:text-void"
         onClick={() => {
           if (label === "Rotate" && !document.createElement("canvas").getContext("webgl2")) {

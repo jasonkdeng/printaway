@@ -1,6 +1,6 @@
 # Printaway release checks
 
-Shop uses CAD previews with two stills and an optional on-demand GLB per design. R01 was authored with an external solid mesh script in millimetres. See the asset manifest for checksums. Prototype fit, load capacity and appearance still require approval.
+Shop uses CAD previews with two stills and an optional on-demand GLB per design. The desk tray uses revision R02, with a 22 mm front sill, tapered walls and 97 mm stack pitch. Its second still shows two units. The remaining designs use R01. The collection was authored with an external solid mesh script in millimetres. See the asset manifest for checksums. Prototype fit, load capacity and appearance still require approval.
 
 - PLA uses the default finish. ABS can also use Glossy. The default maps to Standard internally. Glossy adds CAD $2 and is inquiry-only until verified. Checkout currently accepts Standard only. Set SQUARE_COLOUR_VARIATIONS_JSON on the matching server environment. Each of monitor-riser, desk-tray, coat-hanger and keycap-fidget maps to an object with black, white and grey IDs. The old single-variation keys are ignored. Stock is counted by colour. Verify standard prices of CAD $10, $3, $1 and $2.50 respectively. Other colours require an inquiry.
 - Keep production checkout disabled until the merchant, tax configuration, hosted redirect, webhook signature and fulfillment flow pass verification. PRODUCTION_TAX_CONFIRMED must only be true after that review. Missing inventory configuration is displayed as Check availability.

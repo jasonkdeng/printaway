@@ -1,12 +1,12 @@
 [
   {
     "slug": "desk-tray",
-    "revision": "r01",
-    "file": "public/models/desk-tray-r01.glb",
+    "revision": "r02",
+    "file": "public/models/desk-tray-r02.glb",
     "meshes": 1,
-    "triangles": 876,
-    "bytes": 63888,
-    "sha256": "a9758d20647de6921df53eaaf743039161a3a92b260dbbf1a83e4e4049231a7b",
+    "triangles": 5964,
+    "bytes": 430268,
+    "sha256": "77d87ffa424ca4e5bdde7d098394e2a01334366207bce09cf667d7cb84caff07",
     "poster": "public/images/desk-tray-small.webp"
   },
   {

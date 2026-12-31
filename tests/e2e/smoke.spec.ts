@@ -233,3 +233,16 @@ test("the Studio foundation remains ordered, operable, and stable at review widt
   expect(consoleErrors).toEqual([]);
 });
 
+
+test("the desk tray remains understandable with WebGL disabled", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { value: () => null });
+  });
+  await page.goto("/shop/desk-tray");
+  await page.getByRole("button", { name: "Stacked" }).press("Enter");
+  await expect(page.getByRole("img", { name: /Two desk trays stacked/ })).toBeVisible();
+  await page.getByRole("button", { name: "Rotate" }).press("Enter");
+  await expect(page.getByText(/3D unavailable/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "true");
+});
