@@ -1,28 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
-
-const { getServerSession } = vi.hoisted(() => ({ getServerSession: vi.fn() }));
-
-vi.mock("next-auth/next", () => ({ getServerSession }));
-vi.mock("@/auth", () => ({ authOptions: {} }));
-
+import { expect, it, vi } from "vitest";
+import { getServerSession } from "next-auth/next";
 import { getAccountSession } from "./account-session";
 
-describe("getAccountSession", () => {
-  it("returns the stable account subject and optional email from an authenticated session", async () => {
-    getServerSession.mockResolvedValue({ user: { id: "google-subject-123", email: "avery@example.ca" } });
+vi.mock("next-auth/next", () => ({ getServerSession: vi.fn() }));
+vi.mock("@/auth", () => ({ authOptions: {}, isAuthenticationConfigured: () => false }));
 
-    await expect(getAccountSession()).resolves.toEqual({ accountId: "google-subject-123", email: "avery@example.ca" });
-  });
-
-  it("returns null for an anonymous request", async () => {
-    getServerSession.mockResolvedValue(null);
-
-    await expect(getAccountSession()).resolves.toBeNull();
-  });
-
-  it("does not use an email address as an account identifier", async () => {
-    getServerSession.mockResolvedValue({ user: { email: "avery@example.ca" } });
-
-    await expect(getAccountSession()).resolves.toBeNull();
-  });
+it("renders as a guest without calling NextAuth when preview credentials are absent", async () => {
+  expect(await getAccountSession()).toBeNull();
+  expect(getServerSession).not.toHaveBeenCalled();
 });

@@ -2,7 +2,7 @@ import "server-only";
 
 import { getServerSession } from "next-auth/next";
 
-import { authOptions } from "@/auth";
+import { authOptions, isAuthenticationConfigured } from "@/auth";
 
 export type AccountSession = {
   accountId: string;
@@ -10,6 +10,7 @@ export type AccountSession = {
 };
 
 export async function getAccountSession(): Promise<AccountSession | null> {
+  if (!isAuthenticationConfigured()) return null;
   const session = await getServerSession(authOptions);
   const accountId = session?.user?.id;
   if (!accountId) {
