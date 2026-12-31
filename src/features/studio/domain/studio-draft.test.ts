@@ -43,7 +43,8 @@ describe("Studio draft validation", () => {
     expect(validateStudioStep(draft, "Finish")).toMatchObject([
       { code: "finish_required", field: "finish" },
     ]);
-    expect(validateStudioStep({ ...draft, finish: "Glossy" }, "Finish")).toEqual([]);
+    expect(validateStudioStep({ ...draft, material: "ABS", finish: "Glossy" }, "Finish")).toEqual([]);
+    expect(validateStudioStep({ ...draft, material: "PLA", finish: "Glossy" }, "Finish")).toMatchObject([{ code: "incompatible_finish" }]);
   });
 
   it("requires positive dimensions and a positive whole-number quantity", () => {

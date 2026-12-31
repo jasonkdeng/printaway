@@ -30,7 +30,7 @@ const catalogModifierSchema = z.object({
     id: z.string().min(1),
     type: z.literal("MODIFIER"),
     modifier_data: z.object({
-      name: z.enum(["Matte", "Glossy"]),
+      name: z.literal("Glossy"),
       price_money: z.object({
         amount: z.coerce.number().int().nonnegative(),
         currency: z.literal("CAD"),
@@ -40,7 +40,7 @@ const catalogModifierSchema = z.object({
 });
 
 function modifierIdForFinish(finish: string, modifierIds: SquarePrintFinishModifierIds): string | null {
-  return finish === "Matte" || finish === "Glossy" ? modifierIds[finish] : null;
+  return finish === "Glossy" ? modifierIds[finish] : null;
 }
 
 const createPaymentLinkResponseSchema = z.object({
@@ -169,7 +169,7 @@ export class SquareCheckoutAdapter {
       enable_coupon: false,
       enable_loyalty: false,
       ask_for_shipping_address: input.fulfillment.kind === "shipping",
-      merchant_support_email: "printaway@gmail.com",
+      merchant_support_email: "printawayinquiries@gmail.com",
       redirect_url: redirectUrl.toString(),
       ...(input.shippingFee.amountMinor > 0
         ? { shipping_fee: { name: "Shipping", charge: { amount: input.shippingFee.amountMinor, currency: input.shippingFee.currency } } }

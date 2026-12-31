@@ -24,6 +24,6 @@ describe("quote consent boundary", () => {
     expect(quoteConsentSchema.parse({ privacyConsent: true })).toEqual({ privacyConsent: true });
     expect(() => quoteConsentSchema.parse({ privacyConsent: false })).toThrow();
     expect(privacyPolicyPath).toBe("/privacy-policy");
-    expect(privacyConsentCopy).toContain("printaway@gmail.com");
+    expect(privacyConsentCopy).toContain("printawayinquiries@gmail.com");
   });
 });

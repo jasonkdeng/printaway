@@ -13,10 +13,8 @@
 .inventoryNote { margin: 1rem 0 0; }
 .grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1.5rem; margin: 3rem 0 0; padding: 0; list-style: none; }
 .card { border: 1px solid var(--pa-edge-subtle); background: var(--pa-graphite); padding: 1rem; box-shadow: var(--pa-shadow-inset); }
-.media, .detailMedia { position: relative; display: grid; place-items: end start; aspect-ratio: 6 / 5; overflow: hidden; border: 1px solid var(--pa-edge-subtle); background: var(--pa-void); color: var(--pa-aluminum); padding: 1rem; }
-.media::before, .detailMedia::before { position: absolute; top: 0; left: 50%; width: 30%; height: 26%; border-right: 1px solid var(--pa-edge-subtle); border-left: 1px solid var(--pa-edge-subtle); content: ""; transform: translateX(-50%); }
-.media::after, .detailMedia::after { position: absolute; top: 26%; left: 18%; width: 64%; height: 1px; background: var(--pa-bone); box-shadow: 0 20px 42px rgb(245 242 237 / .2); content: ""; }
-.media { min-height: 14rem; }
+.media, .detailMedia { display: block; min-width: 0; background: var(--pa-void); }
+.media img { width: 100%; height: auto; }
 .media::before, .media::after, .detailMedia::before, .detailMedia::after { pointer-events: none; }
 .cardBody { padding: 1.25rem .25rem .25rem; }
 .card h2 { margin: 0; font-family: var(--pa-font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -.04em; }
@@ -32,7 +30,7 @@
 .empty a { color: var(--pa-bone); }
 .detail { display: grid; gap: 1.5rem; }
 .back { width: fit-content; color: var(--pa-aluminum); }
-.detailMedia { min-height: 20rem; }
+.detailMedia { width: 100%; }
 .detailContent { min-width: 0; padding: 1rem; border: 1px solid var(--pa-edge-subtle); background: var(--pa-graphite); box-shadow: var(--pa-shadow-inset); }
 .detail h1 { margin: 1rem 0 0; font-family: var(--pa-font-display); font-size: clamp(2.5rem, 5vw, 4rem); line-height: .9; letter-spacing: -.06em; }
 .specifications { display: grid; gap: 0; margin: 2rem 0 0; border-top: 1px solid var(--pa-edge-subtle); }

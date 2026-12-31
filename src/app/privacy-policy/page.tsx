@@ -21,7 +21,7 @@ const sections = [
   },
   {
     heading: "Your choices",
-    content: "You may request access to, correction of, or deletion of your personal information, or withdraw consent, by contacting printaway@gmail.com. We may verify your identity before fulfilling a request. Withdrawal may limit Printaway's ability to continue reviewing, quoting, or fulfilling a request; it does not affect processing already completed with consent.",
+    content: "You may request access to, correction of, or deletion of your personal information, or withdraw consent, by contacting printawayinquiries@gmail.com. We may verify your identity before fulfilling a request. Withdrawal may limit Printaway's ability to continue reviewing, quoting, or fulfilling a request; it does not affect processing already completed with consent.",
   },
   {
     heading: "Cookies and analytics",

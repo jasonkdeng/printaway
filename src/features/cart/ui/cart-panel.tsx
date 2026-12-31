@@ -134,7 +134,7 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
               </label>
               <label className={styles.choice}>
                 <input checked={fulfillmentKind === "shipping"} name="fulfillment" onChange={() => setFulfillmentKind("shipping")} type="radio" />
-                <span><strong>Shipping</strong><span>Available within approved postal-code areas.</span></span>
+                <span><strong>Shipping</strong><span>Use the same N2L, L3R or M4Y postal code at Square. Address changes require review.</span></span>
               </label>
             </div>
             {fulfillmentKind === "pickup" ? (

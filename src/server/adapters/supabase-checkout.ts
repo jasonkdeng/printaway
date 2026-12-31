@@ -153,3 +153,25 @@ export function createSupabaseCheckoutRepository(): SupabaseCheckoutRepository {
     },
   });
 }
+import { shippingReview } from "@/features/cart/domain/shipping-review";
+import { notifyStudio } from "./studio-alerts";
+
+export async function reviewPaidOrder(orderId: string, postalCode?: string, country?: string) {
+  const supabase = client();
+  const row = await supabase.from("shop_checkout_orders").select("id, fulfillment_kind, fulfillment_details")
+    .eq("square_order_id", orderId).eq("status", "paid").maybeSingle();
+  if (row.error) throw new Error("provider_unavailable");
+  if (!row.data) return;
+  const { id, fulfillment_kind, fulfillment_details } = checkoutOrderRowSchema
+    .pick({ id: true, fulfillment_kind: true, fulfillment_details: true }).parse(row.data);
+  if (fulfillment_kind === "shipping") {
+    const review = shippingReview(fulfillment_details["postalCode"], postalCode, country);
+    const result = await supabase.from("shop_checkout_orders")
+      .update({ fulfillment_details: { ...fulfillment_details, addressReview: review } })
+      .eq("id", id).eq("status", "paid").is("fulfilled_at", null).select("id");
+    if (result.error) throw new Error("provider_unavailable");
+    if (!result.data?.length) return;
+    if (review === "hold") return notifyStudio("shipping_review", id);
+  }
+  await notifyStudio("order_paid", id);
+}

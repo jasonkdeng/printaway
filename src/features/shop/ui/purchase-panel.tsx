@@ -51,7 +51,7 @@ export function PurchasePanel({ productId, name, colours, finishOptions, basePri
               }}
               value={selectedFinish?.option.name ?? ""}
             >
-              {finishOptions.map((option) => <option key={option.name} value={option.name}>{option.surcharge.amountMinor ? `${option.name} (+${formatMoney(option.surcharge)})` : `${option.name} (included)`}</option>)}
+              {finishOptions.map((option) => <option key={option.name} value={option.name}>{option.surcharge.amountMinor ? `${option.name} (+${formatMoney(option.surcharge)})` : `Default (included)`}</option>)}
             </select>
           </span>
         </label>

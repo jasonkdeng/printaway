@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "desk-tray",
+    "revision": "r01",
+    "file": "public/models/desk-tray-r01.glb",
+    "meshes": 1,
+    "triangles": 876,
+    "bytes": 63888,
+    "sha256": "a9758d20647de6921df53eaaf743039161a3a92b260dbbf1a83e4e4049231a7b",
+    "poster": "public/images/desk-tray-small.webp"
+  },
+  {
+    "slug": "monitor-riser",
+    "revision": "r01",
+    "file": "public/models/monitor-riser-r01.glb",
+    "meshes": 2,
+    "triangles": 632,
+    "bytes": 46956,
+    "sha256": "6bf8ba0790775fb343df7b997177a7c11f2558506d682f1f2e422d9ceefc6628",
+    "poster": "public/images/monitor-riser-small.webp"
+  },
+  {
+    "slug": "keycap-fidget",
+    "revision": "r01",
+    "file": "public/models/keycap-fidget-r01.glb",
+    "meshes": 12,
+    "triangles": 5428,
+    "bytes": 399012,
+    "sha256": "40290ef4633e08c4abc6977a1a3f33988d3933cdf8075dfb8fef863e70b89ddb",
+    "poster": "public/images/keycap-fidget-small.webp"
+  },
+  {
+    "slug": "coat-hanger",
+    "revision": "r01",
+    "file": "public/models/coat-hanger-r01.glb",
+    "meshes": 3,
+    "triangles": 6288,
+    "bytes": 455080,
+    "sha256": "7911551711c69cf3522bfb0386a86df60880af251b454cc53048ea2485fcd2b1",
+    "poster": "public/images/coat-hanger-small.webp"
+  }
+]

@@ -15,7 +15,7 @@ const policies = {
     sections: [
       "A refund may be requested within seven calendar days after delivery or pickup. An item may have been used, but it must be returned undamaged.",
       "Custom prints are not refundable. Original shipping charges are not refundable.",
-      "Contact printaway@gmail.com with the order reference and a description of the request.",
+      "Contact printawayinquiries@gmail.com with the order reference and a description of the request.",
     ],
   },
   cancellation: {
@@ -23,7 +23,7 @@ const policies = {
     sections: [
       "A Shop order may be cancelled within 24 hours after successful payment.",
       "A custom-print request may be cancelled within 24 hours after the quote request is submitted. A custom-print cancellation must occur before billing.",
-      "Contact printaway@gmail.com with the order or quote reference to request cancellation.",
+      "Contact printawayinquiries@gmail.com with the order or quote reference to request cancellation.",
     ],
   },
 } as const;

@@ -29,6 +29,7 @@ export type StudioDraft = {
   description: string;
   references: StudioReference[];
   material: StudioMaterial | null;
+  colour: string;
   dimensions: {
     lengthMm: string;
     widthMm: string;
@@ -72,6 +73,7 @@ export type StudioAction =
   | { type: "set_description"; value: string }
   | { type: "set_references"; value: StudioReference[] }
   | { type: "remove_reference"; id: string }
+  | { type: "set_colour"; value: string }
   | { type: "set_material"; value: StudioMaterial | null }
   | { type: "set_dimension"; field: DimensionField; value: string }
   | { type: "set_finish"; value: StudioFinish | null }
@@ -90,6 +92,7 @@ export function createInitialStudioDraft(): StudioDraft {
     description: "",
     references: [],
     material: null,
+    colour: "",
     dimensions: { lengthMm: "", widthMm: "", heightMm: "" },
     finish: null,
     quantity: "",
@@ -108,8 +111,10 @@ export function studioReducer(state: StudioDraft, action: StudioAction): StudioD
       return { ...state, references: action.value };
     case "remove_reference":
       return { ...state, references: state.references.filter((reference) => reference.id !== action.id) };
+    case "set_colour":
+      return { ...state, colour: action.value };
     case "set_material":
-      return { ...state, material: action.value };
+      return { ...state, material: action.value, finish: action.value === state.material ? state.finish : null };
     case "set_dimension":
       return { ...state, dimensions: { ...state.dimensions, [action.field]: action.value } };
     case "set_finish":
@@ -207,6 +212,7 @@ export function validateStudioStep(draft: StudioDraft, step: StudioStep): Studio
     case "Size":
       return validateDimensions(draft);
     case "Finish":
+      if (draft.material === "PLA" && draft.finish === "Glossy") return [{ code: "incompatible_finish", field: "finish", message: "Glossy requires ABS." }];
       return draft.finish ? [] : [{ code: "finish_required", field: "finish", message: "Choose a finish preference." }];
     case "Quantity": {
       const value = draft.quantity.trim();

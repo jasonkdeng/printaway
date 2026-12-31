@@ -1,3 +1,4 @@
+import { notifyStudio } from "@/server/adapters/studio-alerts";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createQuoteSubmissionService, finalizeQuoteRequestSchema } from "@/features/studio/server/quote-submission";
@@ -16,7 +17,9 @@ export async function POST(request: NextRequest) {
   try {
     const repositories = createSupabaseStudioRepositories();
     const service = createQuoteSubmissionService({ ...repositories, privacyPolicyVersion: configuration.privacyPolicyVersion, estimate: { status: "manual_review", values: null } });
-    return NextResponse.json(await service.finalize(input.data));
+    const result = await service.finalize(input.data);
+    await notifyStudio("quote_submitted", result.publicReference);
+    return NextResponse.json(result);
   } catch (error) {
     const code = error instanceof Error && error.message === "incomplete_uploads" ? "incomplete_uploads" : "provider_unavailable";
     return NextResponse.json({ kind: code === "incomplete_uploads" ? "validation" : "provider_unavailable", code }, { status: code === "incomplete_uploads" ? 409 : 503 });

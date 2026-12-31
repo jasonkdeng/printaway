@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { formatMoney } from "@/lib/currency/money";
@@ -32,7 +33,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <header className={styles.header}>
         <p className={styles.label}>{"// Shop"}</p>
         <h1 className="pa-page-title">Objects made in small runs.</h1>
-        <p>Approved CAD base prices are shown below. Product media and live Square checkout verification remain pending.</p>
+        <p>Prices are in Canadian dollars. Select an object to explore its shape, dimensions and finish options.</p>
       </header>
       <form className={styles.filters} action="/shop">
         <div className={styles.filterField}>
@@ -58,10 +59,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <ul className={styles.grid} aria-label="Initial product catalog">
           {products.map((product) => (
             <li className={styles.card} key={product.id}>
-              <div aria-label="Temporary media placeholder pending approved product image" className={styles.media}>MEDIA PENDING</div>
+              <Link tabIndex={-1} aria-hidden="true" href={`/shop/${product.slug}`} className={styles.media}><Image src={`/images/${product.slug}.webp`} width={1200} height={1000} sizes="(min-width: 768px) 45vw, 100vw" alt="" /></Link>
               <div className={styles.cardBody}>
                 <h2><Link href={`/shop/${product.slug}`}>{product.name}</Link></h2>
-                <p>{product.material} · {product.weightGrams} g · {product.dimensionsMm.length} × {product.dimensionsMm.width} × {product.dimensionsMm.height} mm</p>
+                <p>{product.material} · {product.dimensionsMm.length} × {product.dimensionsMm.width} × {product.dimensionsMm.height} mm</p>
                 <p className={styles.price}>Base price: {formatMoney(product.basePrice)}</p>
                 <p className={product.availability.kind === "unavailable" || (product.availability.kind === "in_stock" && product.availability.quantity <= 5) ? styles.unavailable : styles.inventoryNote}>{product.availability.label}</p>
               </div>
@@ -71,7 +72,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       ) : (
         <section className={styles.empty} aria-live="polite">
           <h2>No objects match these filters.</h2>
-          <p>All current products are sold out or do not match these filters.</p>
+          <p>Clear the filters to see every design and check availability.</p>
         </section>
       )}
     </section>

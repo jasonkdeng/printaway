@@ -18,7 +18,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const config = getOptionalSquareCheckoutConfigFromEnvironment();
-  if (!config?.SQUARE_CHECKOUT_ENABLED) {
+  if (!config?.SQUARE_CHECKOUT_ENABLED || (process.env["SQUARE_ENVIRONMENT"] === "production" && process.env["PRODUCTION_TAX_CONFIRMED"] !== "true")) {
     return NextResponse.json({ kind: "checkout_unavailable" }, { status: 503 });
   }
   const payload = checkoutRequestSchema.safeParse(await request.json().catch(() => null));

@@ -13,7 +13,7 @@ function availabilityForQuantity(quantity: number): InitialCatalogProduct["avail
 }
 
 function unavailableAvailability(): InitialCatalogProduct["availability"] {
-  return { kind: "unavailable", label: "Sold out" };
+  return { kind: "unavailable", label: "Check availability" };
 }
 
 function reportInventoryConfigurationFailure(product: InitialCatalogProduct, error: SquareInventoryConfigurationError): void {
@@ -39,7 +39,8 @@ export async function listCatalogWithAuthoritativeInventory(): Promise<readonly 
         reportInventoryConfigurationFailure(product, error);
         return { ...product, availability: unavailableAvailability() };
       }
-      throw error;
+      return { ...product, availability: unavailableAvailability() };
     }
   }));
 }
+

@@ -13,7 +13,6 @@ describe("PurchasePanel", () => {
         colours={["Bone", "Graphite"]}
         finishOptions={[
           { name: "Standard", surcharge: { amountMinor: 0, currency: "CAD" } },
-          { name: "Matte", surcharge: { amountMinor: 100, currency: "CAD" } },
           { name: "Glossy", surcharge: { amountMinor: 200, currency: "CAD" } },
         ]}
         maximumQuantity={12}
@@ -34,7 +33,7 @@ describe("PurchasePanel", () => {
     expect(quantity).toHaveTextContent("10");
     expect(quantity.querySelectorAll("option")).toHaveLength(10);
     expect(finish).toHaveValue("Standard");
-    expect(screen.getByRole("option", { name: "Standard (included)" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Default (included)" })).toBeInTheDocument();
     expect(screen.getByText("$129.00 per object · 12 available")).toBeInTheDocument();
 
     finish.focus();

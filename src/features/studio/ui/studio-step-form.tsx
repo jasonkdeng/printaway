@@ -23,6 +23,7 @@ type StudioStepFormProps = {
   step: StudioStep;
   onFilesSelected: (files: FileList | null) => void;
   onRemoveReference: (id: string) => void;
+  submissionEnabled: boolean;
   capabilities: StudioCapabilities | null;
 };
 
@@ -49,7 +50,7 @@ const stepContent = {
   },
   "Review and submit": {
     heading: "Review the request",
-    description: "Check the configuration and add the approved contact details. Nothing on this page is submitted or uploaded.",
+    description: "Review your settings and contact details. Files stay on your device until you submit through private upload.",
   },
 } as const;
 
@@ -61,16 +62,18 @@ function FieldError({ issue }: { issue: StudioValidationIssue | undefined }) {
   return issue ? <p className={styles.fieldError} id={`${issue.field}-error`}>{issue.message}</p> : null;
 }
 
-export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemoveReference, capabilities }: StudioStepFormProps) {
+export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemoveReference, capabilities, submissionEnabled }: StudioStepFormProps) {
   const content = stepContent[step];
   const configuredMaterial = capabilities?.materials.find((material) => material.name === draft.material);
   const materials = capabilities?.materials.map((material) => material.name) ?? studioFoundationOptions.materials;
-  const finishes = configuredMaterial?.finishes ?? studioFoundationOptions.finishes;
+  const finishes = (configuredMaterial?.finishes ?? studioFoundationOptions.finishes).filter(
+    finish => finish === "Default" || draft.material === "ABS",
+  );
 
   return (
     <div className={styles.stepBody}>
       <h2>{content.heading}</h2>
-      <p className={styles.stepDescription}>{content.description}</p>
+      <p className={styles.stepDescription}>{step === "Review and submit" && !submissionEnabled ? "Review your settings, then open your email app to request a quote." : content.description}</p>
 
       {step === "Reference" ? (
         <div className={styles.fieldStack}>
@@ -101,7 +104,7 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
               ))}
             </ul>
           ) : null}
-          <p className={styles.localNotice}>Selected locally. Files are not uploaded or stored.</p>
+          <p className={styles.localNotice}>Selected locally. Files are not uploaded during configuration.</p>
         </div>
       ) : null}
 
@@ -121,6 +124,14 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
               </select>
             </span>
           </label>
+          <label className={styles.field}>
+            <span>Colour preference (optional)</span>
+            <select value={draft.colour} onChange={event => dispatch({ type: "set_colour", value: event.target.value })}>
+              <option value="">No preference</option>
+              {["Black", "White", "Grey", "Other colours"].map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <p className={styles.helper}>Colours vary by material. For other colours, include the shade in your project description.</p>
           {configuredMaterial ? <p className={styles.helper}>{configuredMaterial.description} {configuredMaterial.properties} {configuredMaterial.uses} {configuredMaterial.limitations} Colours: {configuredMaterial.colours.join(", ")}.</p> : null}
           <FieldError issue={issueFor(draft.issues, "material")} />
         </div>
@@ -128,6 +139,7 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
 
       {step === "Size" ? (
         <div className={styles.dimensionGrid}>
+          <p className={styles.helper}>Bambu Lab P2S build volume is 256 × 256 × 256 mm. Larger objects may need multiple parts.</p>
           {(["lengthMm", "widthMm", "heightMm"] as const).map((field) => {
             const label = field === "lengthMm" ? "Length (mm)" : field === "widthMm" ? "Width (mm)" : "Height (mm)";
             const issue = issueFor(draft.issues, field);
@@ -198,9 +210,11 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
             <div><dt>Reference</dt><dd>{draft.description || draft.references.map((reference) => reference.fileName).join(", ")}</dd></div>
             <div><dt>Material</dt><dd>{draft.material ?? "—"}</dd></div>
             <div><dt>Size</dt><dd>{draft.dimensions.lengthMm} × {draft.dimensions.widthMm} × {draft.dimensions.heightMm} mm</dd></div>
+            <div><dt>Colour</dt><dd>{draft.colour || "No preference"}</dd></div>
             <div><dt>Finish</dt><dd>{draft.finish ?? "—"}</dd></div>
             <div><dt>Quantity</dt><dd>{draft.quantity}</dd></div>
           </dl>
+          {submissionEnabled && <>
           <div className={styles.contactGrid}>
             {(["name", "email", "phone", "company"] as const).map((field) => {
               const label = field.charAt(0).toUpperCase() + field.slice(1);
@@ -237,8 +251,10 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
             <FieldError issue={issueFor(draft.issues, "privacyConsent")} />
             <a className={styles.policyLink} href={privacyPolicyPath}>Read the Privacy Policy</a>
           </div>
+          </>}
         </div>
       ) : null}
     </div>
   );
 }
+

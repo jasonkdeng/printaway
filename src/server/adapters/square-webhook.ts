@@ -12,6 +12,7 @@ const squarePaymentUpdatedEventSchema = z.object({
     object: z.object({
       payment: z.object({
         id: z.string().min(1),
+        shipping_address: z.object({ postal_code: z.string().optional(), country: z.string().optional() }).nullish(),
         order_id: z.string().min(1),
         status: z.string().min(1),
       }),
@@ -26,6 +27,8 @@ export type SquarePaymentUpdatedEvent = {
   squarePaymentId: string;
   squareOrderId: string;
   paymentStatus: string;
+  shippingPostalCode?: string;
+  shippingCountry?: string;
 };
 
 export function verifySquareWebhookSignature(input: {
@@ -56,6 +59,8 @@ export function parseSquarePaymentUpdatedEvent(value: unknown): SquarePaymentUpd
     occurredAt: parsed.data.created_at,
     squarePaymentId: parsed.data.data.object.payment.id,
     squareOrderId: parsed.data.data.object.payment.order_id,
+    shippingPostalCode: parsed.data.data.object.payment.shipping_address?.postal_code,
+    shippingCountry: parsed.data.data.object.payment.shipping_address?.country,
     paymentStatus: parsed.data.data.object.payment.status,
   };
 }

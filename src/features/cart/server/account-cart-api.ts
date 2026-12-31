@@ -56,6 +56,7 @@ export async function revalidateAccountCartLines(lines: readonly CartLine[]): Pr
   const productById = new Map(products.map((product) => [product.id, product]));
   const revalidated = lines.flatMap((line) => {
     const product = productById.get(line.productId);
+    if (product?.availability.label === "Check availability") throw new Error("inventory_unavailable");
     if (!product || product.availability.kind !== "in_stock") return [];
     const unitPrice = priceForPrintFinish(product, line.finish);
     if (!unitPrice || !product.colours.includes(line.colour as never)) return [];

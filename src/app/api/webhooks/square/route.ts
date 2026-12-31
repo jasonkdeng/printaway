@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { parseSquarePaymentUpdatedEvent, verifySquareWebhookSignature } from "@/server/adapters/square-webhook";
-import { createSupabaseCheckoutRepository } from "@/server/adapters/supabase-checkout";
+import { createSupabaseCheckoutRepository, reviewPaidOrder } from "@/server/adapters/supabase-checkout";
 import { getOptionalSquareCheckoutConfigFromEnvironment } from "@/server/config/square-checkout";
 
 export const runtime = "nodejs";
@@ -29,7 +29,11 @@ export async function POST(request: NextRequest) {
   if (!event) return NextResponse.json({ received: true });
 
   try {
-    await createSupabaseCheckoutRepository().recordPaymentEvent(event);
+    const { shippingPostalCode, shippingCountry, ...payment } = event;
+    await createSupabaseCheckoutRepository().recordPaymentEvent(payment);
+    if (payment.paymentStatus === "COMPLETED") {
+      await reviewPaidOrder(payment.squareOrderId, shippingPostalCode, shippingCountry);
+    }
     return NextResponse.json({ received: true });
   } catch {
     return NextResponse.json({ kind: "webhook_processing_failed" }, { status: 500 });

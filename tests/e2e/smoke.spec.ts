@@ -99,14 +99,14 @@ test("the product detail and its current availability state remain stable at rev
     await page.goto("/shop/monitor-riser");
 
     await expect(page.getByRole("heading", { name: "Monitor Riser" })).toBeVisible();
-    await expect(page.getByText(/Matte \+\$1\.00/)).toBeVisible();
+    await expect(page.getByText("Default included", { exact: true })).toBeVisible();
     const configuration = page.getByRole("group", { name: "Select a configuration" });
     if (await configuration.count()) {
       await expect(page.getByRole("combobox", { name: "Print Finish" })).toBeVisible();
       await expect(page.getByRole("combobox", { name: "Colour" })).toBeVisible();
       await expect(page.getByRole("combobox", { name: "Quantity" })).toBeVisible();
     } else {
-      await expect(page.getByText("This product is unavailable. Choose another object or return to Shop.")).toBeVisible();
+      await expect(page.getByText(/Sold out\.|Email us to confirm stock/)).toBeVisible();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
@@ -221,19 +221,15 @@ test("the Studio foundation remains ordered, operable, and stable at review widt
   await page.getByLabel("Width (mm)").fill("80");
   await page.getByLabel("Height (mm)").fill("30");
   await page.getByRole("button", { name: "Continue to finish" }).click();
-  await page.getByLabel("Finish preference").selectOption("Glossy");
+  await page.getByLabel("Finish preference").selectOption("Default");
   await page.getByRole("button", { name: "Continue to quantity" }).click();
   await page.getByRole("spinbutton", { name: "Quantity" }).fill("25");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Avery");
-  await page.getByRole("textbox", { name: "Email", exact: true }).fill("avery@example.ca");
-  await page.getByLabel(/I consent to Printaway collecting/).check();
-  await page.getByRole("button", { name: "Check request" }).click();
-
-  await expect(page.getByRole("status")).toHaveText("Configuration complete. Quote submission is not available yet.");
-  await expect(page.getByRole("button", { name: "Submit quote request" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Email", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open email draft" })).toHaveAttribute("href", /^mailto:printawayinquiries@gmail\.com/);
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("25");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(consoleErrors).toEqual([]);
 });
+

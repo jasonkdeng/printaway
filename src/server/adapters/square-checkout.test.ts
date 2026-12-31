@@ -14,13 +14,13 @@ const variations = {
   "coat-hanger": "hanger-variation",
   "keycap-fidget": "keycap-variation",
 };
-const modifiers = { Matte: "matte-modifier", Glossy: "glossy-modifier" };
+const modifiers = { Glossy: "glossy-modifier" };
 const line = {
-  productId: "monitor-riser",
-  finish: "Matte",
+  productId: "coat-hanger",
+  finish: "Glossy",
   colour: "white",
   quantity: 2,
-  unitPrice: { amountMinor: 1300, currency: "CAD" as const },
+  unitPrice: { amountMinor: 400, currency: "CAD" as const },
 };
 
 describe("SquareCheckoutAdapter", () => {
@@ -29,11 +29,11 @@ describe("SquareCheckoutAdapter", () => {
     const fetchImplementation = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
       const url = input.toString();
       requests.push({ url, init });
-      if (url.endsWith("/monitor-variation")) {
-        return Response.json({ object: { id: "monitor-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 1200, currency: "CAD" } } } });
+      if (url.endsWith("/hanger-variation")) {
+        return Response.json({ object: { id: "hanger-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 200, currency: "CAD" } } } });
       }
-      if (url.endsWith("/matte-modifier")) {
-        return Response.json({ object: { id: "matte-modifier", type: "MODIFIER", modifier_data: { name: "Matte", price_money: { amount: 100, currency: "CAD" } } } });
+      if (url.endsWith("/glossy-modifier")) {
+        return Response.json({ object: { id: "glossy-modifier", type: "MODIFIER", modifier_data: { name: "Glossy", price_money: { amount: 200, currency: "CAD" } } } });
       }
       return Response.json({ payment_link: { id: "link-id", order_id: "order-id", url: "https://sandbox.square.link/u/example" } });
     };
@@ -59,9 +59,9 @@ describe("SquareCheckoutAdapter", () => {
         reference_id: "checkout-id",
         line_items: [{
           quantity: "2",
-          catalog_object_id: "monitor-variation",
+          catalog_object_id: "hanger-variation",
           note: "Colour: white",
-          modifiers: [{ catalog_object_id: "matte-modifier" }],
+          modifiers: [{ catalog_object_id: "glossy-modifier" }],
         }],
       },
       checkout_options: {
@@ -74,10 +74,10 @@ describe("SquareCheckoutAdapter", () => {
 
   it("fails closed when the Square catalog price differs from the approved price", async () => {
     const adapter = new SquareCheckoutAdapter(config, variations, modifiers, (async (input: URL | RequestInfo) => {
-      if (input.toString().endsWith("/monitor-variation")) {
-        return Response.json({ object: { id: "monitor-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 999, currency: "CAD" } } } });
+      if (input.toString().endsWith("/hanger-variation")) {
+        return Response.json({ object: { id: "hanger-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 999, currency: "CAD" } } } });
       }
-      return Response.json({ object: { id: "matte-modifier", type: "MODIFIER", modifier_data: { name: "Matte", price_money: { amount: 100, currency: "CAD" } } } });
+      return Response.json({ object: { id: "glossy-modifier", type: "MODIFIER", modifier_data: { name: "Glossy", price_money: { amount: 200, currency: "CAD" } } } });
     }) as typeof fetch);
 
     await expect(adapter.createPaymentLink({
@@ -96,8 +96,8 @@ describe("SquareCheckoutAdapter", () => {
     const adapter = new SquareCheckoutAdapter(config, variations, modifiers, (async (input: URL | RequestInfo) => {
       const url = input.toString();
       requests.push(url);
-      if (url.endsWith("/monitor-variation")) {
-        return Response.json({ object: { id: "monitor-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 1200, currency: "CAD" } } } });
+      if (url.endsWith("/hanger-variation")) {
+        return Response.json({ object: { id: "hanger-variation", type: "ITEM_VARIATION", item_variation_data: { price_money: { amount: 200, currency: "CAD" } } } });
       }
       return Response.json({ payment_link: { id: "link-id", order_id: "order-id", url: "https://sandbox.square.link/u/example" } });
     }) as typeof fetch);
@@ -106,14 +106,14 @@ describe("SquareCheckoutAdapter", () => {
       checkoutId: "checkout-id",
       idempotencyKey: "idempotency-key",
       buyerEmail: null,
-      lines: [{ ...line, finish: "Standard", unitPrice: { amountMinor: 1200, currency: "CAD" } }],
+      lines: [{ ...line, finish: "Standard", unitPrice: { amountMinor: 200, currency: "CAD" } }],
       fulfillment: { kind: "pickup", pickupPointId: "waterloo-engineering-7" },
       shippingFee: { amountMinor: 0, currency: "CAD" },
       redirectUrl: "https://localhost:3000/checkout/return",
     });
 
     expect(requests).toEqual([
-      "https://connect.squareupsandbox.com/v2/catalog/object/monitor-variation",
+      "https://connect.squareupsandbox.com/v2/catalog/object/hanger-variation",
       "https://connect.squareupsandbox.com/v2/online-checkout/payment-links",
     ]);
   });

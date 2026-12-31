@@ -49,10 +49,10 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
   const idempotencyFingerprintRef = useRef<string | null>(null);
   const estimateRequestRef = useRef(0);
   const step = studioSteps[draft.currentStepIndex];
-  const { description, references, material, dimensions, finish, quantity } = draft;
+  const { description, references, material, colour, dimensions, finish, quantity } = draft;
   const reviewConfiguration = useMemo(
-    () => configurationFromDraft({ description, references, material, dimensions, finish, quantity }),
-    [description, references, material, dimensions, finish, quantity],
+    () => configurationFromDraft({ description, references, material, colour, dimensions, finish, quantity }),
+    [description, references, material, colour, dimensions, finish, quantity],
   );
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
   }, [draft.issues]);
 
   useEffect(() => {
-    if (draft.currentStepIndex !== studioSteps.length - 1) return;
+    if (!submissionEnabled || draft.currentStepIndex !== studioSteps.length - 1) return;
     const configuration = reviewConfiguration;
     if (!configuration) return;
     const controller = new AbortController();
@@ -85,7 +85,7 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
       dispatch({ type: "set_status", message: "Estimate unavailable." });
     });
     return () => controller.abort();
-  }, [draft.currentStepIndex, reviewConfiguration]);
+  }, [draft.currentStepIndex, reviewConfiguration, submissionEnabled]);
 
   const validateCurrentStep = () => {
     const issues = validateStudioStep(draft, step);
@@ -100,14 +100,6 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
     dispatch({ type: "complete_step", stepIndex: draft.currentStepIndex });
     dispatch({ type: "set_step", stepIndex: draft.currentStepIndex + 1 });
     dispatch({ type: "set_status", message: `${step} complete.` });
-  };
-
-  const checkRequest = () => {
-    if (!validateCurrentStep()) {
-      return;
-    }
-    dispatch({ type: "complete_step", stepIndex: draft.currentStepIndex });
-    dispatch({ type: "set_status", message: "Configuration complete. Quote submission is not available yet." });
   };
 
   const handleFilesSelected = (files: FileList | null) => {
@@ -244,6 +236,7 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
             dispatch={dispatch}
             onFilesSelected={handleFilesSelected}
             onRemoveReference={(id) => filesRef.current.delete(id)}
+            submissionEnabled={submissionEnabled}
             capabilities={capabilities}
             step={step}
           />
@@ -262,8 +255,13 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
                 </button>
               ) : (
                 <>
-                  <button className={styles.primaryAction} onClick={checkRequest} type="button">Check request</button>
-                  <button className={styles.disabledAction} disabled type="button">Submit quote request</button>
+                  <a className={styles.secondaryAction} href={"mailto:printawayinquiries@gmail.com?subject=Custom%20print%20quote&body=" + encodeURIComponent([
+                    "Hi Printaway, could you quote this print?", "",
+                    draft.material, draft.finish, draft.colour || "No colour preference",
+                    [draft.dimensions.lengthMm, draft.dimensions.widthMm, draft.dimensions.heightMm].join(" × ") + " mm",
+                    "Quantity " + draft.quantity, "", "Project description "
+                  ].join("\r\n"))}>Open email draft</a>
+                  <p>Copy your description into the email before sending. Only print settings are included. Files stay on this device.</p>
                 </>
               )
             )}

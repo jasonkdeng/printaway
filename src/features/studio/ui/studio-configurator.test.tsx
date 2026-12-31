@@ -27,7 +27,8 @@ describe("StudioConfigurator", () => {
     await user.click(screen.getByRole("button", { name: "Continue to material" }));
     expect(screen.getByRole("heading", { name: "Choose a material" })).toBeVisible();
 
-    await user.selectOptions(screen.getByLabelText("Material preference"), "PLA");
+    await user.selectOptions(screen.getByLabelText("Material preference"), "ABS");
+    await user.selectOptions(screen.getByLabelText("Colour preference (optional)"), "Grey");
     await user.click(screen.getByRole("button", { name: "Continue to size" }));
     await user.type(screen.getByLabelText("Length (mm)"), "120");
     await user.type(screen.getByLabelText("Width (mm)"), "80");
@@ -42,18 +43,12 @@ describe("StudioConfigurator", () => {
 
     expect(screen.getByRole("heading", { name: "Review the request" })).toBeVisible();
     expect(screen.getAllByText("120 × 80 × 30 mm")).toHaveLength(2);
+    expect(screen.getByText("Grey")).toBeVisible();
     expect(screen.getAllByText("Glossy")).toHaveLength(2);
     expect(screen.getAllByText("25")).toHaveLength(2);
 
-    await user.type(screen.getByLabelText("Name"), "Avery");
-    await user.type(screen.getByLabelText("Email"), "avery@example.ca");
-    await user.click(screen.getByLabelText(/I consent to Printaway collecting/));
-    await user.click(screen.getByRole("button", { name: "Check request" }));
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Configuration complete. Quote submission is not available yet.",
-    );
-    expect(screen.getByRole("button", { name: "Submit quote request" })).toBeDisabled();
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open email draft" })).toHaveAttribute("href", /^mailto:printawayinquiries@gmail\.com/);
 
     await user.click(screen.getByRole("button", { name: /Step 1 of 6: Reference, complete/ }));
     expect(screen.getByLabelText("Project description")).toHaveValue("A replacement bracket.");
@@ -91,6 +86,7 @@ describe("StudioConfigurator", () => {
     await user.type(screen.getByLabelText("Width (mm)"), "80");
     await user.type(screen.getByLabelText("Height (mm)"), "30");
     await user.click(screen.getByRole("button", { name: "Continue to finish" }));
+    expect(screen.queryByRole("option", { name: "Glossy" })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Finish preference"), "Default");
     await user.click(screen.getByRole("button", { name: "Continue to quantity" }));
     await user.type(screen.getByLabelText("Quantity"), "2");
@@ -105,3 +101,4 @@ describe("StudioConfigurator", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/studio/quote/finalize", expect.any(Object));
   });
 });
+

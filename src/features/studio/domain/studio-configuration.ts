@@ -9,6 +9,7 @@ export const studioConfigurationSchema = z.object({
   description: z.string().trim().max(4000).optional(),
   references: z.array(referenceUploadMetadataSchema.extend({ id: z.string().min(1).max(255) })).max(10),
   material: studioMaterialSchema,
+  colour: z.enum(["Black", "White", "Grey", "Other colours"]).optional(),
   dimensionsMm: z.object({
     length: z.number().finite().positive(),
     width: z.number().finite().positive(),
@@ -17,6 +18,9 @@ export const studioConfigurationSchema = z.object({
   finish: studioFinishSchema,
   quantity: z.number().int().positive(),
 }).superRefine((value, context) => {
+  if (value.material === "PLA" && value.finish === "Glossy") {
+    context.addIssue({ code: "custom", path: ["finish"], message: "Glossy requires ABS." });
+  }
   if (!value.description && value.references.length === 0) {
     context.addIssue({ code: "custom", path: ["description"], message: "reference_required" });
   }
@@ -48,6 +52,7 @@ export function configurationFromDraft(input: {
   description: string;
   references: Array<{ id: string; fileName: string; byteLength: number }>;
   material: string | null;
+  colour?: string;
   dimensions: { lengthMm: string; widthMm: string; heightMm: string };
   finish: string | null;
   quantity: string;
@@ -56,6 +61,7 @@ export function configurationFromDraft(input: {
     description: input.description.trim() || undefined,
     references: input.references,
     material: input.material,
+    colour: input.colour || undefined,
     dimensionsMm: {
       length: Number(input.dimensions.lengthMm),
       width: Number(input.dimensions.widthMm),
