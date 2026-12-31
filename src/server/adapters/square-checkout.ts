@@ -4,9 +4,9 @@ import { z } from "zod";
 
 import type { CartLine } from "@/features/cart/domain/cart";
 import type { CheckoutFulfillment } from "@/features/cart/domain/checkout";
-import { initialCatalogProducts } from "@/features/shop/domain/initial-catalog";
+import { canCheckoutFinish, initialCatalogProducts } from "@/features/shop/domain/initial-catalog";
 import type { SquarePrintFinishModifierIds } from "@/features/shop/server/square-print-finish-config";
-import type { SquareVariationIds } from "@/features/shop/server/square-variation-config";
+import { variationForColour, type SquareVariationIds } from "@/features/shop/server/square-variation-config";
 import type { Money } from "@/lib/currency/money";
 import type { SquareServerConfig } from "@/server/config/square";
 
@@ -17,6 +17,7 @@ const catalogVariationSchema = z.object({
     id: z.string().min(1),
     type: z.literal("ITEM_VARIATION"),
     item_variation_data: z.object({
+      name: z.string().trim().toLowerCase(),
       price_money: z.object({
         amount: z.coerce.number().int().nonnegative(),
         currency: z.literal("CAD"),
@@ -39,8 +40,8 @@ const catalogModifierSchema = z.object({
   }),
 });
 
-function modifierIdForFinish(finish: string, modifierIds: SquarePrintFinishModifierIds): string | null {
-  return finish === "Glossy" ? modifierIds[finish] : null;
+function modifierIdForFinish(finish: string, modifierIds: SquarePrintFinishModifierIds | null): string | null {
+  return finish === "Glossy" ? modifierIds?.[finish] ?? null : null;
 }
 
 const createPaymentLinkResponseSchema = z.object({
@@ -99,7 +100,7 @@ export class SquareCheckoutAdapter {
   public constructor(
     private readonly config: SquareServerConfig,
     private readonly variationIds: SquareVariationIds,
-    private readonly modifierIds: SquarePrintFinishModifierIds,
+    private readonly modifierIds: SquarePrintFinishModifierIds | null,
     private readonly fetchImplementation: FetchLike = fetch,
   ) {}
 
@@ -124,9 +125,9 @@ export class SquareCheckoutAdapter {
     await Promise.all(lines.map(async (line) => {
       const product = initialCatalogProducts.find((candidate) => candidate.id === line.productId);
       const finish = product?.finishOptions.find((candidate) => candidate.name === line.finish);
-      const variationId = this.variationIds[line.productId as keyof SquareVariationIds];
+      const variationId = variationForColour(this.variationIds, line.productId, line.colour);
       const modifierId = modifierIdForFinish(line.finish, this.modifierIds);
-      if (!product || !finish || !variationId) throw new SquareCheckoutError("catalog_mismatch");
+      if (!product || !finish || !variationId || !canCheckoutFinish(line.finish)) throw new SquareCheckoutError("catalog_mismatch");
 
       const [variation, modifier] = await Promise.all([
         this.catalogObject(variationId).then((value) => catalogVariationSchema.parse(value)),
@@ -140,6 +141,7 @@ export class SquareCheckoutAdapter {
       const modifierAmount = modifier?.object.modifier_data.price_money.amount ?? 0;
       if (
         variation.object.id !== variationId
+        || variation.object.item_variation_data.name !== line.colour
         || baseAmount !== product.basePrice.amountMinor
         || modifierAmount !== finish.surcharge.amountMinor
         || line.unitPrice.amountMinor !== baseAmount + modifierAmount
@@ -159,7 +161,7 @@ export class SquareCheckoutAdapter {
       const modifierId = modifierIdForFinish(line.finish, this.modifierIds);
       return {
         quantity: String(line.quantity),
-        catalog_object_id: this.variationIds[line.productId as keyof SquareVariationIds],
+        catalog_object_id: variationForColour(this.variationIds, line.productId, line.colour),
         note: `Colour: ${line.colour}`,
         ...(modifierId ? { modifiers: [{ catalog_object_id: modifierId }] } : {}),
       };

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = (await listCatalogWithAuthoritativeInventory()).find((item) => item.slug === slug);
+  const product = (await listCatalogWithAuthoritativeInventory(slug)).find((item) => item.slug === slug);
 
   if (!product) {
     notFound();
@@ -43,9 +43,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div><dt>Print Finish</dt><dd>{product.finishOptions.map((option) => option.surcharge.amountMinor ? `${option.name} +${formatMoney(option.surcharge)}` : `Default included`).join(" · ")}</dd></div>
           <div><dt>Availability</dt><dd>{product.availability.label}</dd></div>
         </dl>
+        {product.material === "ABS" && <p className={styles.detailNote}>Glossy is available by inquiry only. Choose the default finish for online orders.</p>}
         {product.availability.kind === "in_stock" ? (
           <PurchasePanel
-            colours={product.colours}
+            colours={product.colours.filter(colour => (product.stockByColour?.[colour] ?? 0) > 0)}
+            stockByColour={product.stockByColour}
             finishOptions={product.finishOptions}
             maximumQuantity={product.availability.quantity}
             name={product.name}

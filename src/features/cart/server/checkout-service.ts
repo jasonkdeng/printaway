@@ -1,3 +1,4 @@
+import { canCheckoutFinish } from "@/features/shop/domain/initial-catalog";
 import type { AccountSession } from "@/server/auth/account-session";
 
 import { cartSubtotal, type CartSnapshot } from "../domain/cart";
@@ -50,7 +51,7 @@ export function createCheckoutService(dependencies: CheckoutDependencies) {
         if (existing.status === "paid") {
           return { status: 200, body: { kind: "already_paid", checkoutId: existing.id } };
         }
-        if (existing.status !== "pending") {
+        if (existing.status !== "pending" || existing.cart.lines.some(line => !canCheckoutFinish(line.finish))) {
           return { status: 409, body: { kind: "checkout_closed" } };
         }
         return { status: 200, body: { kind: "ready", checkoutId: existing.id, url: existing.paymentLinkUrl } };

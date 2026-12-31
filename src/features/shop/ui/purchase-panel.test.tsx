@@ -15,7 +15,8 @@ describe("PurchasePanel", () => {
           { name: "Standard", surcharge: { amountMinor: 0, currency: "CAD" } },
           { name: "Glossy", surcharge: { amountMinor: 200, currency: "CAD" } },
         ]}
-        maximumQuantity={12}
+        stockByColour={{ Bone: 12, Graphite: 3 }}
+        maximumQuantity={15}
         name="Monitor Riser"
         productId="monitor-riser"
         basePrice={{ amountMinor: 12900, currency: "CAD" }}
@@ -46,14 +47,17 @@ describe("PurchasePanel", () => {
     expect(screen.getByRole("button", { name: "Add to cart" })).toHaveFocus();
 
     await user.selectOptions(finish, "Glossy");
+    expect(screen.getByRole("button", { name: "Add to cart" })).toBeDisabled();
+    expect(screen.getByText(/131.00 per object/)).toBeVisible();
+    await user.selectOptions(finish, "Standard");
     await user.selectOptions(colour, "Graphite");
     await user.selectOptions(quantity, "3");
     await user.click(screen.getByRole("button", { name: "Add to cart" }));
 
-    expect(finish).toHaveValue("Glossy");
+    expect(finish).toHaveValue("Standard");
     expect(colour).toHaveValue("Graphite");
     expect(quantity).toHaveValue("3");
-    expect(screen.getByText("$131.00 per object · 12 available")).toBeInTheDocument();
+    expect(screen.getByText("$129.00 per object · 3 available")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Added Monitor Riser to cart.",
     );

@@ -4,14 +4,14 @@ import type { CartLine } from "../domain/cart";
 import { createCheckoutService } from "./checkout-service";
 
 const line: CartLine = {
-  id: "monitor-riser:Matte:white",
+  id: "monitor-riser:Standard:white",
   productId: "monitor-riser",
   name: "Monitor Riser",
-  finish: "Matte",
+  finish: "Standard",
   colour: "white",
   quantity: 1,
   maximumQuantity: 4,
-  unitPrice: { amountMinor: 1300, currency: "CAD" },
+  unitPrice: { amountMinor: 1000, currency: "CAD" },
 };
 
 function dependencies() {
@@ -78,7 +78,7 @@ describe("checkout service", () => {
     expect(created).toMatchObject({
       squareOrderId: "order-id",
       shippingMinor: 500,
-      merchandiseSubtotalMinor: 1300,
+      merchandiseSubtotalMinor: 1000,
     });
   });
 

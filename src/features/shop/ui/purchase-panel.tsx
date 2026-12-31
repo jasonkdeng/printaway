@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useCart } from "@/features/cart/ui/browser-cart-store";
 import { formatMoney, type Money } from "@/lib/currency/money";
 
-import { priceForPrintFinishOption, type PrintFinishOption } from "../domain/initial-catalog";
+import { canCheckoutFinish, priceForPrintFinishOption, type PrintFinishOption } from "../domain/initial-catalog";
 import styles from "./purchase-panel.module.css";
 
 type PurchasePanelProps = {
@@ -15,6 +15,7 @@ type PurchasePanelProps = {
   finishOptions: readonly PrintFinishOption[];
   basePrice: Money;
   maximumQuantity: number;
+  stockByColour?: Record<string, number>;
 };
 
 type SelectedFinish = { option: PrintFinishOption; unitPrice: Money } | null;
@@ -24,15 +25,17 @@ function selectFinish(basePrice: Money, finishOptions: readonly PrintFinishOptio
   return option ? { option, unitPrice: priceForPrintFinishOption(basePrice, option) } : null;
 }
 
-export function PurchasePanel({ productId, name, colours, finishOptions, basePrice, maximumQuantity }: PurchasePanelProps) {
+export function PurchasePanel({ productId, name, colours, finishOptions, basePrice, maximumQuantity: total, stockByColour }: PurchasePanelProps) {
   const cart = useCart();
   const [selectedFinish, setSelectedFinish] = useState<SelectedFinish>(() => selectFinish(basePrice, finishOptions, "Standard") ?? selectFinish(basePrice, finishOptions, finishOptions[0]?.name ?? ""));
   const [colour, setColour] = useState(colours[0] ?? "white");
   const [quantity, setQuantity] = useState(1);
   const [status, setStatus] = useState("");
 
+  const maximumQuantity = stockByColour ? stockByColour[colour] ?? 0 : total;
+  const enabled = selectedFinish && canCheckoutFinish(selectedFinish.option.name) && maximumQuantity > 0;
   const addToCart = () => {
-    if (!selectedFinish) return;
+    if (!enabled || !selectedFinish) return;
     cart.add({ productId, name, finish: selectedFinish.option.name, colour, quantity, maximumQuantity, unitPrice: selectedFinish.unitPrice });
     setStatus(`Added ${name} to cart.`);
   };
@@ -47,6 +50,7 @@ export function PurchasePanel({ productId, name, colours, finishOptions, basePri
             <select
               id="finish"
               onChange={(event) => {
+                setStatus("");
                 setSelectedFinish(selectFinish(basePrice, finishOptions, event.target.value));
               }}
               value={selectedFinish?.option.name ?? ""}
@@ -58,7 +62,7 @@ export function PurchasePanel({ productId, name, colours, finishOptions, basePri
         <label className={styles.field} htmlFor="colour">
           <span>Colour</span>
           <span className={styles.selectWrap}>
-            <select id="colour" onChange={(event) => setColour(event.target.value)} value={colour}>
+            <select id="colour" onChange={(event) => { setColour(event.target.value); setQuantity(1); setStatus(""); }} value={colour}>
               {colours.map((item) => <option key={item}>{item}</option>)}
             </select>
           </span>
@@ -73,8 +77,8 @@ export function PurchasePanel({ productId, name, colours, finishOptions, basePri
         </label>
       </div>
       <p className={styles.helper}>{formatMoney(selectedFinish?.unitPrice ?? basePrice)} per object · {maximumQuantity} available</p>
-      <button className={styles.action} onClick={addToCart} type="button">Add to cart</button>
-      <p aria-atomic="true" aria-live="polite" className={styles.status} role="status">{status}</p>
+      <button disabled={!enabled} className={styles.action} onClick={addToCart} type="button">Add to cart</button>
+      <p aria-atomic="true" aria-live="polite" className={styles.status} role="status">{enabled ? status : "Choose the default finish to add this object to your cart."}</p>
     </fieldset>
   );
 }

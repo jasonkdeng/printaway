@@ -35,6 +35,10 @@ export const initialCatalogProductSchema = z.object({
 
 export type InitialCatalogProduct = z.infer<typeof initialCatalogProductSchema>;
 
+export function canCheckoutFinish(finish: string): boolean {
+  return finish === "Standard";
+}
+
 export function priceForPrintFinishOption(basePrice: Money, option: PrintFinishOption): Money {
   return {
     amountMinor: basePrice.amountMinor + option.surcharge.amountMinor,
@@ -63,7 +67,7 @@ export const initialCatalogProducts = [
       "Snap-together assembly requires no hardware or additional parts.",
       "Indoor use. Avoid high heat; see PLA material limits.",
     ],
-    basePrice: { amountMinor: 1200, currency: "CAD" },
+    basePrice: { amountMinor: 1000, currency: "CAD" },
     availability: { kind: "unavailable", label: "Check availability" },
     mediaStatus: "cad_preview",
   },
@@ -97,7 +101,7 @@ export const initialCatalogProducts = [
       "Prototype shown. Hinge durability and load capacity have not been verified.",
       "Indoor use. Avoid high heat; see ABS material limits.",
     ],
-    basePrice: { amountMinor: 200, currency: "CAD" },
+    basePrice: { amountMinor: 100, currency: "CAD" },
     availability: { kind: "unavailable", label: "Check availability" },
     mediaStatus: "cad_preview",
   },
@@ -114,7 +118,7 @@ export const initialCatalogProducts = [
       "Contains small parts. Choking hazard. Not for children under 3 years.",
       "Indoor use. Avoid high heat; see PLA material limits.",
     ],
-    basePrice: { amountMinor: 300, currency: "CAD" },
+    basePrice: { amountMinor: 250, currency: "CAD" },
     availability: { kind: "unavailable", label: "Check availability" },
     mediaStatus: "cad_preview",
   },

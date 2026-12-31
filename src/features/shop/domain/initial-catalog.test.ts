@@ -4,7 +4,7 @@ import { initialCatalogProductSchema, initialCatalogProducts, priceForPrintFinis
 
 describe("initial catalog fixtures", () => {
   it("contains approved CAD base prices, material-specific finishes, content, and CAD previews", () => {
-    expect(initialCatalogProducts.map((product) => initialCatalogProductSchema.parse(product).basePrice.amountMinor)).toEqual([1200, 300, 200, 300]);
+    expect(initialCatalogProducts.map((product) => initialCatalogProductSchema.parse(product).basePrice.amountMinor)).toEqual([1000, 300, 100, 250]);
     for (const product of initialCatalogProducts) {
       expect(product.colours).toEqual(["white", "black", "grey"]);
       expect(product.finishOptions.map(option => option.name)).toEqual(
@@ -21,10 +21,10 @@ describe("initial catalog fixtures", () => {
   it("only adds the glossy surcharge for ABS", () => {
     const monitorRiser = initialCatalogProductSchema.parse(initialCatalogProducts[0]);
 
-    expect(priceForPrintFinish(monitorRiser, "Standard")).toEqual({ amountMinor: 1200, currency: "CAD" });
+    expect(priceForPrintFinish(monitorRiser, "Standard")).toEqual({ amountMinor: 1000, currency: "CAD" });
     expect(priceForPrintFinish(monitorRiser, "Matte")).toBeNull();
     expect(priceForPrintFinish(monitorRiser, "Glossy")).toBeNull();
-    expect(priceForPrintFinish(initialCatalogProducts[2], "Glossy")).toEqual({ amountMinor: 400, currency: "CAD" });
+    expect(priceForPrintFinish(initialCatalogProducts[2], "Glossy")).toEqual({ amountMinor: 300, currency: "CAD" });
     expect(priceForPrintFinish(monitorRiser, "Default")).toBeNull();
   });
 });

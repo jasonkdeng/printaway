@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { CartLine } from "../domain/cart";
 import { listCatalogWithAuthoritativeInventory } from "@/features/shop/server/catalog-with-inventory";
-import { priceForPrintFinish } from "@/features/shop/domain/initial-catalog";
+import { canCheckoutFinish, priceForPrintFinish } from "@/features/shop/domain/initial-catalog";
 import type { CartRepository } from "./cart-repository";
 import { normalizeCartLines } from "./cart-repository";
 
@@ -59,15 +59,16 @@ export async function revalidateAccountCartLines(lines: readonly CartLine[]): Pr
     if (product?.availability.label === "Check availability") throw new Error("inventory_unavailable");
     if (!product || product.availability.kind !== "in_stock") return [];
     const unitPrice = priceForPrintFinish(product, line.finish);
-    if (!unitPrice || !product.colours.includes(line.colour as never)) return [];
+    const maximumQuantity = product.stockByColour?.[line.colour] ?? 0;
+    if (!canCheckoutFinish(line.finish) || maximumQuantity < 1 || !unitPrice || !product.colours.includes(line.colour as never)) return [];
     return [{
       id: `${product.id}:${line.finish}:${line.colour}`,
       productId: product.id,
       name: product.name,
       finish: line.finish,
       colour: line.colour,
-      quantity: Math.min(line.quantity, product.availability.quantity, 10),
-      maximumQuantity: product.availability.quantity,
+      quantity: Math.min(line.quantity, maximumQuantity, 10),
+      maximumQuantity,
       unitPrice,
     }];
   });

@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkoutRequestSchema } from "@/features/cart/domain/checkout";
 import { revalidateAccountCartLines } from "@/features/cart/server/account-cart-api";
 import { createCheckoutService } from "@/features/cart/server/checkout-service";
-import { getSquarePrintFinishModifierIdsFromEnvironment } from "@/features/shop/server/square-print-finish-config";
+import { getOptionalSquarePrintFinishModifierIdsFromEnvironment } from "@/features/shop/server/square-print-finish-config";
 import { getSquareVariationIdsFromEnvironment } from "@/features/shop/server/square-variation-config";
 import { SquareCheckoutAdapter, SquareCheckoutError } from "@/server/adapters/square-checkout";
 import { createSupabaseCartRepository } from "@/server/adapters/supabase-cart";
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     const adapter = new SquareCheckoutAdapter(
       getSquareServerConfigFromEnvironment(),
       getSquareVariationIdsFromEnvironment(),
-      getSquarePrintFinishModifierIdsFromEnvironment(),
+      getOptionalSquarePrintFinishModifierIdsFromEnvironment(),
     );
     const service = createCheckoutService({
       getAccount: getAccountSession,

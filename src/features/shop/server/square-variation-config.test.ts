@@ -1,23 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { getOptionalSquareVariationIdsFromEnvironment, getSquareVariationIdsFromEnvironment, variationForColour } from "./square-variation-config";
 
-import { getSquareVariationIds } from "./square-variation-config";
+afterEach(() => { vi.unstubAllEnvs(); });
 
-describe("getSquareVariationIds", () => {
-  it("maps each initial product to a configured Square variation", () => {
-    expect(getSquareVariationIds({
-      SQUARE_MONITOR_RISER_VARIATION_ID: "monitor",
-      SQUARE_DESK_TRAY_VARIATION_ID: "tray",
-      SQUARE_COAT_HANGER_VARIATION_ID: "hanger",
-      SQUARE_KEYCAP_FIDGET_VARIATION_ID: "keycap",
-    })).toEqual({
-      "monitor-riser": "monitor",
-      "desk-tray": "tray",
-      "coat-hanger": "hanger",
-      "keycap-fidget": "keycap",
-    });
-  });
+const mapping = Object.fromEntries(["monitor-riser", "desk-tray", "coat-hanger", "keycap-fidget"].map(slug => [
+  slug, { white: slug + "-w", black: slug + "-b", grey: slug + "-g" },
+]));
 
-  it("requires an explicit mapping for every product", () => {
-    expect(() => getSquareVariationIds({ SQUARE_MONITOR_RISER_VARIATION_ID: "monitor" })).toThrow();
-  });
+it("selects the variation for the exact colour and rejects unknown choices", () => {
+  vi.stubEnv("SQUARE_COLOUR_VARIATIONS_JSON", JSON.stringify(mapping));
+  const ids = getSquareVariationIdsFromEnvironment();
+  expect(variationForColour(ids, "desk-tray", "grey")).toBe("desk-tray-g");
+  expect(variationForColour(ids, "desk-tray", "white")).toBe("desk-tray-w");
+  expect(variationForColour(ids, "desk-tray", "red")).toBeNull();
+});
+
+it("does not pool duplicate IDs or use partial and malformed mappings", () => {
+  for (const raw of ["invalid", "{}", JSON.stringify({ ...mapping, "desk-tray": mapping["coat-hanger"] })]) {
+    vi.stubEnv("SQUARE_COLOUR_VARIATIONS_JSON", raw);
+    expect(getOptionalSquareVariationIdsFromEnvironment()).toBeNull();
+  }
 });

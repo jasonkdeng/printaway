@@ -2,47 +2,38 @@ import "server-only";
 
 import { z } from "zod";
 
-const squareVariationIdsSchema = z.object({
-  "monitor-riser": z.string().min(1),
-  "desk-tray": z.string().min(1),
-  "coat-hanger": z.string().min(1),
-  "keycap-fidget": z.string().min(1),
+const colourIds = z.object({
+  black: z.string().trim().min(1),
+  white: z.string().trim().min(1),
+  grey: z.string().trim().min(1),
 });
+
+const squareVariationIdsSchema = z.object({
+  "monitor-riser": colourIds,
+  "desk-tray": colourIds,
+  "coat-hanger": colourIds,
+  "keycap-fidget": colourIds,
+}).refine(mapping => {
+  const ids = Object.values(mapping).flatMap(row => Object.values(row));
+  return new Set(ids).size === ids.length;
+}, "Each product and colour requires a distinct variation.");
 
 export type SquareVariationIds = z.infer<typeof squareVariationIdsSchema>;
 
-export function getSquareVariationIds(
-  environment: Partial<Record<
-    | "SQUARE_MONITOR_RISER_VARIATION_ID"
-    | "SQUARE_DESK_TRAY_VARIATION_ID"
-    | "SQUARE_COAT_HANGER_VARIATION_ID"
-    | "SQUARE_KEYCAP_FIDGET_VARIATION_ID",
-    string | undefined
-  >>,
-): SquareVariationIds {
-  return squareVariationIdsSchema.parse({
-    "monitor-riser": environment.SQUARE_MONITOR_RISER_VARIATION_ID,
-    "desk-tray": environment.SQUARE_DESK_TRAY_VARIATION_ID,
-    "coat-hanger": environment.SQUARE_COAT_HANGER_VARIATION_ID,
-    "keycap-fidget": environment.SQUARE_KEYCAP_FIDGET_VARIATION_ID,
-  });
-}
-
 export function getSquareVariationIdsFromEnvironment(): SquareVariationIds {
-  return getSquareVariationIds({
-    SQUARE_MONITOR_RISER_VARIATION_ID: process.env["SQUARE_MONITOR_RISER_VARIATION_ID"],
-    SQUARE_DESK_TRAY_VARIATION_ID: process.env["SQUARE_DESK_TRAY_VARIATION_ID"],
-    SQUARE_COAT_HANGER_VARIATION_ID: process.env["SQUARE_COAT_HANGER_VARIATION_ID"],
-    SQUARE_KEYCAP_FIDGET_VARIATION_ID: process.env["SQUARE_KEYCAP_FIDGET_VARIATION_ID"],
-  });
+  const raw = process.env["SQUARE_COLOUR_VARIATIONS_JSON"];
+  return squareVariationIdsSchema.parse(JSON.parse(raw ?? "null"));
 }
 
 export function getOptionalSquareVariationIdsFromEnvironment(): SquareVariationIds | null {
-  const result = squareVariationIdsSchema.safeParse({
-    "monitor-riser": process.env["SQUARE_MONITOR_RISER_VARIATION_ID"],
-    "desk-tray": process.env["SQUARE_DESK_TRAY_VARIATION_ID"],
-    "coat-hanger": process.env["SQUARE_COAT_HANGER_VARIATION_ID"],
-    "keycap-fidget": process.env["SQUARE_KEYCAP_FIDGET_VARIATION_ID"],
-  });
-  return result.success ? result.data : null;
+  try {
+    return getSquareVariationIdsFromEnvironment();
+  } catch {
+    return null;
+  }
+}
+
+export function variationForColour(mapping: SquareVariationIds, product: string, colour: string) {
+  if (!Object.hasOwn(mapping, product) || !["black", "white", "grey"].includes(colour)) return null;
+  return mapping[product as keyof SquareVariationIds][colour as keyof z.infer<typeof colourIds>];
 }

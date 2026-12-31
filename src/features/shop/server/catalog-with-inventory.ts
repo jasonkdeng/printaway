@@ -24,16 +24,24 @@ function reportInventoryConfigurationFailure(product: InitialCatalogProduct, err
   });
 }
 
-export async function listCatalogWithAuthoritativeInventory(): Promise<readonly InitialCatalogProduct[]> {
+type InventoryProduct = InitialCatalogProduct & { stockByColour?: Record<string, number> };
+
+export async function listCatalogWithAuthoritativeInventory(slug?: string): Promise<readonly InventoryProduct[]> {
   const config = getOptionalSquareServerConfigFromEnvironment();
   const variations = getOptionalSquareVariationIdsFromEnvironment();
-  if (!config || !variations) return initialCatalogProducts;
+  const products = initialCatalogProducts.filter(item => !slug || item.slug === slug);
+  if (!config || !variations) return products;
 
   const repository = new SquareInventoryRepository(config);
-  return Promise.all(initialCatalogProducts.map(async (product) => {
+  return Promise.all(products.map(async (product) => {
     try {
-      const level = await repository.getCurrentLevel({ variationId: variations[product.slug] });
-      return { ...product, availability: availabilityForQuantity(level?.quantity ?? 0) };
+      const entries = await Promise.all(product.colours.map(async colour => {
+        const level = await repository.getCurrentLevel({ variationId: variations[product.slug][colour] });
+        return [colour, Math.max(0, Math.floor(level?.quantity ?? 0))] as const;
+      }));
+      const stockByColour = Object.fromEntries(entries);
+      const quantity = entries.reduce((total, [, count]) => total + count, 0);
+      return { ...product, stockByColour, availability: availabilityForQuantity(quantity) };
     } catch (error) {
       if (error instanceof SquareInventoryConfigurationError) {
         reportInventoryConfigurationFailure(product, error);
