@@ -1,0 +1,32 @@
+name: Printaway checks
+on:
+  push:
+    branches: [preview/printaway-r01-studio]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+        if: ${{ !cancelled() }}
+      - run: npm run test
+        if: ${{ !cancelled() }}
+      - run: npx playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: npm run test:e2e -- --workers=2
+        if: ${{ !cancelled() }}
+      - run: npm run build
+        if: ${{ !cancelled() }}
