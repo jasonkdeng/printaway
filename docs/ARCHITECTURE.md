@@ -245,8 +245,7 @@ interface AssetRepository {
     byteLength: number;
   }): Promise<{
     referenceId: string;
-    uploadUrl: string;
-    expiresAt: string;
+    signedUploadUrl: string;
   }>;
 }
 

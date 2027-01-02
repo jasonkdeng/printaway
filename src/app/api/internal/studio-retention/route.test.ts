@@ -34,6 +34,7 @@ describe("studio retention route", () => {
     mocks.removeExpiredCheckouts.mockResolvedValue(2);
     vi.stubEnv("CRON_SECRET", "scheduled-secret");
     vi.stubEnv("STUDIO_CRON_SECRET", "");
+    vi.stubEnv("PRINTAWAY_GMAIL_ALERTS_ENABLED", "false");
   });
 
   afterEach(() => vi.unstubAllEnvs());

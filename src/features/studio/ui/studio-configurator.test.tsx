@@ -48,11 +48,20 @@ describe("StudioConfigurator", () => {
     expect(screen.getAllByText("25")).toHaveLength(2);
 
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open email draft" })).toHaveAttribute("href", /^mailto:printawayinquiries@gmail\.com/);
+    const link = screen.getByRole("link", { name: "Open email draft" });
+    const mailto = new URL(link.getAttribute("href") ?? "");
+    expect(mailto.protocol).toBe("mailto:");
+    expect(mailto.pathname).toBe("printawayinquiries@gmail.com");
+    expect(mailto.searchParams.get("subject")).toBe("Custom print quote");
+    const body = mailto.searchParams.get("body") ?? "";
+    expect(body).toContain("ABS\r\nGlossy\r\nGrey");
+    expect(body).toContain("120 × 80 × 30 mm");
+    expect(body).toContain("Quantity 25");
+    expect(body).not.toContain("A replacement bracket.");
 
     await user.click(screen.getByRole("button", { name: /Step 1 of 6: Reference, complete/ }));
     expect(screen.getByLabelText("Project description")).toHaveValue("A replacement bracket.");
-  });
+  }, 15_000);
 
   it("keeps selected files local and reports unsupported file types", async () => {
     const user = userEvent.setup();

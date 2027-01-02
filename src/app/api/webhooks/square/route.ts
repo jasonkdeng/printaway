@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { parseSquarePaymentUpdatedEvent, verifySquareWebhookSignature } from "@/server/adapters/square-webhook";
 import { createSupabaseCheckoutRepository, reviewPaidOrder } from "@/server/adapters/supabase-checkout";
-import { getOptionalSquareCheckoutConfigFromEnvironment } from "@/server/config/square-checkout";
+import { getOptionalSquareCheckoutConfigFromEnvironment, squarePaymentEnvironmentSafe } from "@/server/config/square-checkout";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const config = getOptionalSquareCheckoutConfigFromEnvironment();
-  if (!config) return NextResponse.json({ kind: "webhook_unavailable" }, { status: 503 });
+  if (!config || !squarePaymentEnvironmentSafe()) return NextResponse.json({ kind: "webhook_unavailable" }, { status: 503 });
 
   const rawBody = await request.text();
   const valid = verifySquareWebhookSignature({

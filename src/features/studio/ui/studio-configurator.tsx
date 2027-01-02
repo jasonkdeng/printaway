@@ -106,8 +106,13 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
     if (!files?.length) {
       return;
     }
-    const selections = Array.from(files).map((file) => ({
-      id: `${file.name}-${file.size}-${file.lastModified}`,
+    const selectedFiles = Array.from(files);
+    if (selectedFiles.length + draft.references.length > 10) {
+      dispatch({ type: "set_issues", issues: [{ code: "too_many_files", field: "references", message: "Choose up to 10 reference files." }] });
+      return;
+    }
+    const selections = selectedFiles.map((file) => ({
+      id: crypto.randomUUID(),
       fileName: file.name,
       byteLength: file.size,
     }));
@@ -118,16 +123,11 @@ export function StudioConfigurator({ submissionEnabled = false, capabilities = n
         return;
       }
     }
-    const nextReferences = [...draft.references];
-    for (const selection of selections) {
-      if (!nextReferences.some((reference) => reference.id === selection.id)) {
-        nextReferences.push(selection);
-      }
-    }
-    for (const file of files) {
-      const selection = selections.find((item) => item.fileName === file.name && item.byteLength === file.size);
-      if (selection) filesRef.current.set(selection.id, file);
-    }
+    const nextReferences = [...draft.references, ...selections];
+    selections.forEach((selection, index) => {
+      const file = selectedFiles[index];
+      if (file) filesRef.current.set(selection.id, file);
+    });
     dispatch({ type: "set_references", value: nextReferences });
     dispatch({ type: "set_issues", issues: [] });
     dispatch({ type: "set_status", message: `${selections.length} reference file${selections.length === 1 ? "" : "s"} selected locally.` });

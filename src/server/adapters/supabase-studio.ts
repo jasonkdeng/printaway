@@ -1,7 +1,10 @@
 import "server-only";
 
+import { isDeepStrictEqual } from "node:util";
+
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { studioConfigurationSchema } from "@/features/studio/domain/studio-configuration";
 import type {
   QuoteRepository,
   ReferenceUploadRepository,
@@ -9,7 +12,7 @@ import type {
 import { getSupabaseAdminConfigFromEnvironment } from "@/server/config/supabase";
 
 const bucket = "reference-uploads";
-const signedUploadLifetimeSeconds = 600;
+
 
 function client(): SupabaseClient {
   const config = getSupabaseAdminConfigFromEnvironment();
@@ -30,9 +33,17 @@ export function createSupabaseStudioRepositories(): {
   const supabase = client();
   const quoteRepository: QuoteRepository = {
     async prepare(input) {
-      const existing = await supabase.from("quote_requests").select("id, public_reference").eq("idempotency_key", input.idempotencyKey).maybeSingle();
+      const existing = await supabase.from("quote_requests").select("id, public_reference, configuration, name, email, phone, company").eq("idempotency_key", input.idempotencyKey).maybeSingle();
       if (existing.error) throw new Error("provider_unavailable");
-      if (existing.data) return { intentId: existing.data.id, publicReference: existing.data.public_reference, existing: true };
+      if (existing.data) {
+        const row = existing.data;
+        if (!isDeepStrictEqual(row.configuration, JSON.parse(JSON.stringify(input.configuration)))
+          || row.name !== input.contact.name || row.email !== input.contact.email
+          || row.phone !== (input.contact.phone ?? null) || row.company !== (input.contact.company ?? null)) {
+          throw new Error("idempotency_conflict");
+        }
+        return { intentId: row.id, publicReference: row.public_reference, existing: true };
+      }
       const inserted = await supabase.from("quote_requests").insert({
         id: input.intentId,
         public_reference: input.publicReference,
@@ -79,24 +90,36 @@ export function createSupabaseStudioRepositories(): {
         status: "pending_upload",
         expires_at: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(),
       }));
-      const inserted = await supabase.from("reference_uploads").upsert(records, { onConflict: "quote_request_id,reference_id" });
+      const inserted = await supabase.from("reference_uploads").upsert(records, { onConflict: "quote_request_id,reference_id", ignoreDuplicates: true });
       if (inserted.error) throw new Error("provider_unavailable");
-      const grants = await Promise.all(references.map(async (reference) => {
+      const stored = await supabase.storage.from(bucket).list(intentId);
+      if (stored.error) throw new Error("provider_unavailable");
+      const missing = references.filter((reference) => {
+        const file = stored.data.find((item) => item.name === reference.id);
+        if (file && file.metadata?.size !== reference.byteLength) throw new Error("incomplete_uploads");
+        return !file;
+      });
+      const grants = await Promise.all(missing.map(async (reference) => {
         const path = storagePath(intentId, reference.id);
         const signed = await supabase.storage.from(bucket).createSignedUploadUrl(path, { upsert: false });
         if (signed.error || !signed.data) throw new Error("provider_unavailable");
-        return { referenceId: reference.id, signedUploadUrl: signed.data.signedUrl, expiresAt: new Date(Date.now() + signedUploadLifetimeSeconds * 1000).toISOString() };
+        return { referenceId: reference.id, signedUploadUrl: signed.data.signedUrl };
       }));
       return grants;
     },
     async verify(intentId) {
+      const quote = await supabase.from("quote_requests").select("configuration").eq("id", intentId).single();
+      if (quote.error) throw new Error("provider_unavailable");
+      const expected = studioConfigurationSchema.parse(quote.data.configuration).references;
       const records = await supabase.from("reference_uploads").select("object_path, byte_length").eq("quote_request_id", intentId);
       if (records.error) throw new Error("provider_unavailable");
-      if (!records.data.length) return true;
-      for (const record of records.data) {
-        const slash = record.object_path.lastIndexOf("/");
-        const listed = await supabase.storage.from(bucket).list(record.object_path.slice(0, slash), { search: record.object_path.slice(slash + 1) });
-        if (listed.error || !listed.data.some((file) => file.name === record.object_path.slice(slash + 1) && file.metadata?.size === record.byte_length)) return false;
+      if (records.data.length !== expected.length) return false;
+      if (!expected.length) return true;
+      const stored = await supabase.storage.from(bucket).list(intentId);
+      if (stored.error) throw new Error("provider_unavailable");
+      for (const ref of expected) {
+        if (!records.data.some((row) => row.object_path === storagePath(intentId, ref.id) && row.byte_length === ref.byteLength)
+          || !stored.data.some((file) => file.name === ref.id && file.metadata?.size === ref.byteLength)) return false;
       }
       const marked = await supabase.from("reference_uploads").update({ status: "quarantined" }).eq("quote_request_id", intentId);
       if (marked.error) throw new Error("provider_unavailable");

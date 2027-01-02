@@ -12,13 +12,13 @@ import { createSupabaseCartRepository } from "@/server/adapters/supabase-cart";
 import { createSupabaseCheckoutRepository } from "@/server/adapters/supabase-checkout";
 import { getAccountSession } from "@/server/auth/account-session";
 import { getSquareServerConfigFromEnvironment } from "@/server/config/square";
-import { getOptionalSquareCheckoutConfigFromEnvironment } from "@/server/config/square-checkout";
+import { canUseSquareCheckout, getOptionalSquareCheckoutConfigFromEnvironment } from "@/server/config/square-checkout";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const config = getOptionalSquareCheckoutConfigFromEnvironment();
-  if (!config?.SQUARE_CHECKOUT_ENABLED || (process.env["SQUARE_ENVIRONMENT"] === "production" && process.env["PRODUCTION_TAX_CONFIRMED"] !== "true")) {
+  if (!config?.SQUARE_CHECKOUT_ENABLED || !canUseSquareCheckout()) {
     return NextResponse.json({ kind: "checkout_unavailable" }, { status: 503 });
   }
   const payload = checkoutRequestSchema.safeParse(await request.json().catch(() => null));

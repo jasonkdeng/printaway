@@ -92,7 +92,7 @@ export function StudioStepForm({ draft, dispatch, step, onFilesSelected, onRemov
             <span>Choose reference files</span>
             <input id="references" multiple onChange={(event) => onFilesSelected(event.target.files)} type="file" />
           </label>
-          <p className={styles.helper}>Accepted: STL, PNG, 3MF, SLDPRT, STEP, and SLDASM. Maximum 10 MB per file.</p>
+          <p className={styles.helper}>Accepted: STL, PNG, 3MF, SLDPRT, STEP, and SLDASM. Up to 10 files, 10 MB each.</p>
           <FieldError issue={issueFor(draft.issues, "references")} />
           {draft.references.length ? (
             <ul className={styles.referenceList}>

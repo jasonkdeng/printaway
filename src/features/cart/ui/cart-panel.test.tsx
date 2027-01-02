@@ -35,7 +35,10 @@ describe("CartPanel", () => {
     expect(screen.getByText("Merchandise subtotal")).toBeInTheDocument();
     expect(screen.getAllByText("$13.00")).toHaveLength(2);
 
-    await user.click(screen.getByRole("radio", { name: "Shipping" }));
+    expect(screen.getByRole("radio", { name: "Pickup" })).toHaveAccessibleDescription("Choose a confirmed Printaway pickup point.");
+    const shipping = screen.getByRole("radio", { name: "Shipping" });
+    expect(shipping).toHaveAccessibleDescription(/Address changes require review/);
+    await user.click(shipping);
 
     expect(screen.getByRole("textbox", { name: /Shipping postal code/ })).toBeInTheDocument();
     expect(screen.getByText("$18.00")).toBeInTheDocument();

@@ -18,7 +18,7 @@ export const finalizeQuoteRequestSchema = z.object({ intentId: z.string().uuid()
 export type PrepareQuoteRequest = z.infer<typeof prepareQuoteRequestSchema>;
 export type FinalizeQuoteRequest = z.infer<typeof finalizeQuoteRequestSchema>;
 
-export type UploadGrant = { referenceId: string; signedUploadUrl: string; expiresAt: string };
+export type UploadGrant = { referenceId: string; signedUploadUrl: string };
 export type PrepareQuoteResult = { intentId: string; publicReference: string; uploads: UploadGrant[] };
 export type FinalizeQuoteResult = { status: "submitted"; publicReference: string };
 

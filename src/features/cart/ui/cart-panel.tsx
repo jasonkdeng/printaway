@@ -129,12 +129,12 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
             <legend>Fulfillment</legend>
             <div className={styles.choices}>
               <label className={styles.choice}>
-                <input checked={fulfillmentKind === "pickup"} name="fulfillment" onChange={() => setFulfillmentKind("pickup")} type="radio" />
-                <span><strong>Pickup</strong><span>Choose a confirmed Printaway pickup point.</span></span>
+                <input aria-labelledby="pickup-fulfillment-title" aria-describedby="pickup-fulfillment-description" checked={fulfillmentKind === "pickup"} name="fulfillment" onChange={() => setFulfillmentKind("pickup")} type="radio" />
+                <span><strong id="pickup-fulfillment-title">Pickup</strong><span id="pickup-fulfillment-description">Choose a confirmed Printaway pickup point.</span></span>
               </label>
               <label className={styles.choice}>
-                <input checked={fulfillmentKind === "shipping"} name="fulfillment" onChange={() => setFulfillmentKind("shipping")} type="radio" />
-                <span><strong>Shipping</strong><span>Use the same N2L, L3R or M4Y postal code at Square. Address changes require review.</span></span>
+                <input aria-labelledby="shipping-fulfillment-title" aria-describedby="shipping-fulfillment-description" checked={fulfillmentKind === "shipping"} name="fulfillment" onChange={() => setFulfillmentKind("shipping")} type="radio" />
+                <span><strong id="shipping-fulfillment-title">Shipping</strong><span id="shipping-fulfillment-description">Use the same N2L, L3R or M4Y postal code at Square. Address changes require review.</span></span>
               </label>
             </div>
             {fulfillmentKind === "pickup" ? (
@@ -163,7 +163,7 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
             <dt className={styles.total}>Total before tax</dt>
             <dd className={styles.total}>{formatMoney({ amountMinor: subtotal.amountMinor + shippingFee.amountMinor, currency: "CAD" })}</dd>
           </dl>
-          <p className={styles.terms}>Sandbox checkout has no taxes. By continuing, you acknowledge the <Link href="/policies/shipping">shipping and pickup terms</Link>, <Link href="/policies/returns">refund terms</Link>, and <Link href="/policies/cancellation">cancellation terms</Link>.</p>
+          <p className={styles.terms}>Your final total, including any applicable taxes, is shown at Square before payment. By continuing, you acknowledge the <Link href="/policies/shipping">shipping and pickup terms</Link>, <Link href="/policies/returns">refund terms</Link>, and <Link href="/policies/cancellation">cancellation terms</Link>.</p>
           {!signedIn ? (
             <GoogleSignInButton className={styles.signIn} label="Sign in with Google to checkout" />
           ) : (

@@ -7,7 +7,8 @@ export const studioFinishSchema = z.enum(["Default", "Glossy"]);
 
 export const studioConfigurationSchema = z.object({
   description: z.string().trim().max(4000).optional(),
-  references: z.array(referenceUploadMetadataSchema.extend({ id: z.string().min(1).max(255) })).max(10),
+  references: z.array(referenceUploadMetadataSchema.extend({ id: z.uuid() })).max(10)
+    .refine((files) => new Set(files.map((file) => file.id)).size === files.length),
   material: studioMaterialSchema,
   colour: z.enum(["Black", "White", "Grey", "Other colours"]).optional(),
   dimensionsMm: z.object({

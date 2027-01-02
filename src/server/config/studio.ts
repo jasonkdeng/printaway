@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+import { previewDataAllowed } from "./deployment";
+
 import type { StudioCapabilities } from "@/features/studio/domain/studio-configuration";
 
 const capabilitiesSchema = z.object({
@@ -33,7 +35,7 @@ export function getStudioServerConfiguration(environment: Record<string, string 
     }
   }
   const privacyPolicyVersion = environment["STUDIO_PRIVACY_POLICY_VERSION"]?.trim() || null;
-  const submissionEnabled = environment["STUDIO_SUBMISSION_ENABLED"] === "true"
+  const submissionEnabled = previewDataAllowed(environment) && environment["STUDIO_SUBMISSION_ENABLED"] === "true"
     && Boolean(privacyPolicyVersion)
     && Boolean(capabilities?.success)
     && Boolean(environment["SUPABASE_SECRET_KEY"])

@@ -48,6 +48,7 @@ export type StudioValidationIssue = {
     | "reference_required"
     | "unsupported_file_type"
     | "file_too_large"
+    | "too_many_files"
     | "material_required"
     | "dimension_required"
     | "dimension_positive"

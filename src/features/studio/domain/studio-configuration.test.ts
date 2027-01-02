@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { configurationFromDraft, validateStudioCapabilities, type StudioCapabilities } from "./studio-configuration";
+import { studioConfigurationSchema, configurationFromDraft, validateStudioCapabilities, type StudioCapabilities } from "./studio-configuration";
 
 const capabilities: StudioCapabilities = {
   materials: [{
@@ -52,4 +52,14 @@ describe("Studio configuration", () => {
   it("does not make a claim while capabilities are unconfigured", () => {
     expect(validateStudioCapabilities(configuration(), null)).toEqual([]);
   });
+});
+
+it("keeps same-name references distinct and rejects duplicate IDs and paths", () => {
+  const file = { fileName: "fixture.step", byteLength: 123, id: crypto.randomUUID() };
+  const parse = (id: string) => studioConfigurationSchema.safeParse({
+    ...configuration(), references: [file, { ...file, id }],
+  }).success;
+  expect(parse(crypto.randomUUID())).toBe(true);
+  expect(parse(file.id)).toBe(false);
+  expect(parse("../fixture.step")).toBe(false);
 });
