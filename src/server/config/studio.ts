@@ -35,7 +35,9 @@ export function getStudioServerConfiguration(environment: Record<string, string 
     }
   }
   const privacyPolicyVersion = environment["STUDIO_PRIVACY_POLICY_VERSION"]?.trim() || null;
-  const submissionEnabled = previewDataAllowed(environment) && environment["STUDIO_SUBMISSION_ENABLED"] === "true"
+  const submissionEnabled = previewDataAllowed(environment)
+    && (environment["VERCEL_ENV"] !== "production" || environment["PRINTAWAY_LIVE_UPLOADS"] === "true")
+    && environment["STUDIO_SUBMISSION_ENABLED"] === "true"
     && Boolean(privacyPolicyVersion)
     && Boolean(capabilities?.success)
     && Boolean(environment["SUPABASE_SECRET_KEY"])

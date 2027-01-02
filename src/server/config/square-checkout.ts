@@ -43,5 +43,5 @@ export function squarePaymentEnvironmentSafe(environment: Record<string, string 
 export function canUseSquareCheckout(environment: Record<string, string | undefined> = process.env): boolean {
   return environment["SQUARE_CHECKOUT_ENABLED"] === "true"
     && squarePaymentEnvironmentSafe(environment)
-    && (environment["SQUARE_ENVIRONMENT"] !== "production" || environment["PRODUCTION_TAX_CONFIRMED"] === "true");
+    && (environment["SQUARE_ENVIRONMENT"] !== "production" || (environment["PRODUCTION_TAX_CONFIRMED"] === "true" && environment["PRINTAWAY_LIVE_PAYMENTS"] === "true"));
 }

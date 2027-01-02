@@ -10,7 +10,7 @@ import { variationForColour, type SquareVariationIds } from "@/features/shop/ser
 import type { Money } from "@/lib/currency/money";
 import type { SquareServerConfig } from "@/server/config/square";
 
-const SQUARE_API_VERSION = "2026-07-15";
+const SQUARE_API_VERSION = "2026-05-20";
 
 const catalogVariationSchema = z.object({
   object: z.object({

@@ -7,7 +7,8 @@ describe("Square checkout configuration", () => {
     const enabled = { SQUARE_CHECKOUT_ENABLED: "true", SQUARE_ENVIRONMENT: "production", PRODUCTION_TAX_CONFIRMED: "true" };
     expect(canUseSquareCheckout({ ...enabled, VERCEL_ENV: "preview" })).toBe(false);
     expect(canUseSquareCheckout(enabled)).toBe(false);
-    expect(canUseSquareCheckout({ ...enabled, VERCEL_ENV: "production" })).toBe(true);
+    expect(canUseSquareCheckout({ ...enabled, VERCEL_ENV: "production" })).toBe(false);
+    expect(canUseSquareCheckout({ ...enabled, VERCEL_ENV: "production", PRINTAWAY_LIVE_PAYMENTS: "true" })).toBe(true);
   });
 
   it("permits sandbox only with an explicitly isolated preview data environment", () => {

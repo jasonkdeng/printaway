@@ -22,7 +22,7 @@ function checkoutUrlIsAllowed(value: string): boolean {
   }
 }
 
-export function CartPanel({ signedIn }: { signedIn: boolean }) {
+export function CartPanel({ signedIn, checkoutEnabled }: { signedIn: boolean; checkoutEnabled: boolean }) {
   const cart = useCart();
   const snapshot = useCartSnapshot();
   const { lines } = snapshot;
@@ -100,7 +100,7 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
     <section className={styles.panel} aria-labelledby="cart-heading">
       <header className={styles.header}>
         <div><p className={styles.eyebrow}>{"// Cart / Order review"}</p><h1 className="pa-page-title" id="cart-heading">Your cart</h1></div>
-        <p>Review the object, finish, and fulfillment details before moving to secure Square checkout.</p>
+        <p>{checkoutEnabled ? "Review the object, finish, and fulfillment details before moving to secure Square checkout." : "Online payments are paused. Email your selections to confirm availability and pricing."}</p>
       </header>
       <div className={styles.layout}>
         <div>
@@ -148,7 +148,7 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
               <label className={styles.fulfillmentField} htmlFor="shipping-postal-code">
                 Shipping postal code
                 <input autoComplete="postal-code" id="shipping-postal-code" onChange={(event) => setPostalCode(event.target.value)} placeholder="N2L 3G1" value={postalCode} />
-                <small>Shipping is available in N2L, L3R, and M4Y. Square will collect the full address.</small>
+                <small>Shipping is available in N2L, L3R, and M4Y. Enter the postal code only.</small>
               </label>
             )}
           </fieldset>
@@ -163,11 +163,24 @@ export function CartPanel({ signedIn }: { signedIn: boolean }) {
             <dt className={styles.total}>Total before tax</dt>
             <dd className={styles.total}>{formatMoney({ amountMinor: subtotal.amountMinor + shippingFee.amountMinor, currency: "CAD" })}</dd>
           </dl>
+          {!checkoutEnabled ? (
+            <>
+              <p className={styles.terms}>This estimate excludes tax. Sending an inquiry does not place an order or reserve stock.</p>
+              <a className={styles.checkout} href={"mailto:printawayinquiries@gmail.com?subject=Shop%20inquiry&body=" + encodeURIComponent([
+                "Please confirm availability and pricing for these items:",
+                ...lines.map(line => line.quantity + " × " + line.name + " (" + line.colour + ", " + line.finish + ")"),
+                "Fulfillment preference: " + fulfillmentKind,
+              ].join("\n"))}>Email Printaway</a>
+            </>
+          ) : (
+            <>
           <p className={styles.terms}>Your final total, including any applicable taxes, is shown at Square before payment. By continuing, you acknowledge the <Link href="/policies/shipping">shipping and pickup terms</Link>, <Link href="/policies/returns">refund terms</Link>, and <Link href="/policies/cancellation">cancellation terms</Link>.</p>
           {!signedIn ? (
             <GoogleSignInButton className={styles.signIn} label="Sign in with Google to checkout" />
           ) : (
             <button className={styles.checkout} disabled={checkoutState === "submitting"} onClick={beginCheckout} type="button">{checkoutState === "submitting" ? "Preparing Square checkout" : "Continue to checkout"}</button>
+          )}
+            </>
           )}
           <p aria-live="polite" className={styles.status} role="status">{message}</p>
           <button className={styles.clear} onClick={() => cart.clear()} type="button">Clear cart</button>

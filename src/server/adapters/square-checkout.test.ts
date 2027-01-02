@@ -59,7 +59,7 @@ describe("SquareCheckoutAdapter", () => {
 
     const createRequest = requests.at(-1);
     expect(createRequest?.url).toBe("https://connect.squareupsandbox.com/v2/online-checkout/payment-links");
-    expect(createRequest?.init?.headers).toMatchObject({ "Square-Version": "2026-07-15" });
+    expect(createRequest?.init?.headers).toMatchObject({ "Square-Version": "2026-05-20" });
     expect(JSON.parse(String(createRequest?.init?.body))).toMatchObject({
       idempotency_key: "idempotency-key",
       order: {

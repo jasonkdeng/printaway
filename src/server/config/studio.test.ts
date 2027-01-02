@@ -21,6 +21,7 @@ describe("Studio server configuration", () => {
       STUDIO_RATE_LIMIT_SECRET: "rate-limit-secret",
       VERCEL_ENV: "preview",
     };
+    expect(getStudioServerConfiguration({ ...complete, VERCEL_ENV: "production" }).submissionEnabled).toBe(false);
     expect(getStudioServerConfiguration(complete).submissionEnabled).toBe(false);
     expect(getStudioServerConfiguration({ ...complete, PRINTAWAY_PREVIEW_ISOLATED: "true" }).submissionEnabled).toBe(true);
   });

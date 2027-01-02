@@ -163,7 +163,8 @@ test("the cart presents the approved fulfillment and policy boundary at review w
     await page.getByRole("radio", { name: "Shipping" }).check();
     await expect(page.getByRole("textbox", { name: /Shipping postal code/ })).toBeVisible();
     await expect(page.getByText("$18.00")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign in with Google to checkout" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Email Printaway" })).toHaveAttribute("href", /^mailto:printawayinquiries@gmail\.com/);
+    await expect(page.getByRole("button", { name: /checkout/i })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 

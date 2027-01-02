@@ -28,7 +28,7 @@ describe("CartPanel", () => {
 
   it("presents accessible fulfillment choices, approved pickup points, and shipping totals", async () => {
     const user = userEvent.setup();
-    render(<CartPanel signedIn />);
+    render(<CartPanel signedIn checkoutEnabled />);
 
     expect(screen.getByRole("group", { name: "Fulfillment" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Engineering 7 First Floor C&D/ })).toBeInTheDocument();

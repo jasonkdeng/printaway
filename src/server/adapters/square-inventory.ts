@@ -43,7 +43,7 @@ export class SquareInventoryRepository implements InventoryRepository {
   private async assertVariationExists(variationId: string): Promise<void> {
     const response = await this.fetchImplementation(
       new URL(`/v2/catalog/object/${encodeURIComponent(variationId)}`, getSquareApiBaseUrl(this.config.SQUARE_ENVIRONMENT)),
-      { headers: { Authorization: `Bearer ${this.config.SQUARE_ACCESS_TOKEN}`, "Square-Version": "2026-07-15" } },
+      { headers: { Authorization: `Bearer ${this.config.SQUARE_ACCESS_TOKEN}`, "Square-Version": "2026-05-20" } },
     );
     if (response.status === 404) {
       throw new SquareInventoryConfigurationError("variation_not_found");
@@ -68,7 +68,7 @@ export class SquareInventoryRepository implements InventoryRepository {
     const response = await this.fetchImplementation(url, {
       headers: {
         Authorization: `Bearer ${this.config.SQUARE_ACCESS_TOKEN}`,
-        "Square-Version": "2026-07-15",
+        "Square-Version": "2026-05-20",
       },
     });
 

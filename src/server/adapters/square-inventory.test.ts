@@ -8,7 +8,7 @@ describe("SquareInventoryRepository", () => {
       const url = new URL(input.toString());
       expect(url.pathname).toBe("/v2/inventory/variation-id");
       expect(url.searchParams.get("location_ids")).toBe("location-id");
-      expect(init?.headers).toMatchObject({ "Square-Version": "2026-07-15" });
+      expect(init?.headers).toMatchObject({ "Square-Version": "2026-05-20" });
       return Response.json({
         counts: [
           { quantity: "3", state: "IN_STOCK", calculated_at: "2026-07-14T12:00:00.000Z" },
