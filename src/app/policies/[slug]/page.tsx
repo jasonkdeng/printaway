@@ -38,7 +38,6 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
   return (
     <article className="pa-page-shell max-w-5xl">
       <header className="pa-page-intro">
-        <p className="font-mono text-sm tracking-[0.16em] text-aluminum">{"// Policy"}</p>
         <h1 className="pa-page-title mt-3">{policy.title}</h1>
       </header>
       <div className="mt-8 grid gap-4">

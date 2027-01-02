@@ -13,7 +13,6 @@ export default function StudioPage() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.label}>{"// Studio / Custom print"}</p>
         <h1 className="pa-page-title">Configure a print with control.</h1>
         <p>{submissionMessage}</p>
       </header>

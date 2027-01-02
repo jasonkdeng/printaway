@@ -31,7 +31,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.label}>{"// Shop"}</p>
         <h1 className="pa-page-title">Objects made in small runs.</h1>
         <p>Prices are in Canadian dollars. Select an object to explore its shape, dimensions and finish options.</p>
       </header>

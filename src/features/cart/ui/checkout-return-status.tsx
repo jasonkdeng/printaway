@@ -61,7 +61,6 @@ export function CheckoutReturnStatus({ checkoutId }: { checkoutId: string | null
   return (
     <section className="pa-page-shell">
       <div className="pa-state-panel">
-        <p className="font-mono text-sm tracking-[0.16em] text-aluminum">{"// Square checkout"}</p>
         <h1 className="pa-page-title mt-3">{status === "paid" ? "Payment confirmed." : "Order status."}</h1>
         <p aria-live="polite" className="mt-5 max-w-prose text-lg leading-8 text-aluminum" role="status">{copy}</p>
         <div className="mt-8 flex flex-wrap gap-3">

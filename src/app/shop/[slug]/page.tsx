@@ -32,7 +32,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <Link className={styles.back} href="/shop">Back to Shop</Link>
       <div className={styles.detailMedia}><ProductMedia slug={slug} name={product.name} /></div>
       <div className={styles.detailContent}>
-        <p className={styles.label}>{"// Shop / Object"}</p>
         <h1>{product.name}</h1>
         <p className={styles.detailNote}>{product.summary}</p>
         <dl className={styles.specifications}>

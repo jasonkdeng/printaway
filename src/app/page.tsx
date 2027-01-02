@@ -25,7 +25,6 @@ export default function HomePage() {
           </svg>
         </div>
         <div className={styles.shopContent}>
-          <p className={styles.sectionLabel}>{"// Shop"}</p>
           <h1 id="shop-heading" className={styles.shopHeading}>Objects made in small runs.</h1>
           <p className={styles.shopCopy}>Explore four 3D-printed objects for your desk and home. Choose a colour and finish for each piece.</p>
           <nav aria-label="Featured objects" className={styles.gallery}>
@@ -41,7 +40,6 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="studio-heading" className={styles.studio}>
         <div className={styles.studioContent}>
-          <p className={styles.sectionLabel}>{"// Studio"}</p>
           <h2 id="studio-heading" className={styles.studioHeading}>Configure a print with control.</h2>
           <p className={styles.studioCopy}>Start with a model, a sketch or a description. We review the dimensions, material and quantity before quoting your print.</p>
           <div className={styles.consoleHeader}>Studio console</div>

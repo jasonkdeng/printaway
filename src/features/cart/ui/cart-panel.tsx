@@ -88,7 +88,6 @@ export function CartPanel({ signedIn, checkoutEnabled }: { signedIn: boolean; ch
       <section className={styles.empty} aria-labelledby="cart-heading">
         <div aria-hidden="true" className={styles.emptyStage} />
         <div>
-          <p className={styles.eyebrow}>{"// Cart / Empty"}</p>
           <h1 className="pa-page-title" id="cart-heading">Your cart is empty.</h1>
         </div>
         <Link href="/shop">Browse Shop</Link>
@@ -99,7 +98,7 @@ export function CartPanel({ signedIn, checkoutEnabled }: { signedIn: boolean; ch
   return (
     <section className={styles.panel} aria-labelledby="cart-heading">
       <header className={styles.header}>
-        <div><p className={styles.eyebrow}>{"// Cart / Order review"}</p><h1 className="pa-page-title" id="cart-heading">Your cart</h1></div>
+        <div><h1 className="pa-page-title" id="cart-heading">Your cart</h1></div>
         <p>{checkoutEnabled ? "Review the object, finish, and fulfillment details before moving to secure Square checkout." : "Online payments are paused. Email your selections to confirm availability and pricing."}</p>
       </header>
       <div className={styles.layout}>
@@ -155,7 +154,6 @@ export function CartPanel({ signedIn, checkoutEnabled }: { signedIn: boolean; ch
         </div>
 
         <aside className={styles.summaryPanel} aria-label="Order summary">
-          <p className={styles.eyebrow}>{"// Checkout"}</p>
           <h2>Order summary</h2>
           <dl className={styles.summary}>
             <dt>Merchandise subtotal</dt><dd>{formatMoney(subtotal)}</dd>

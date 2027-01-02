@@ -4,7 +4,6 @@ export default function MaterialsPage() {
   return (
     <section className="pa-page-shell">
       <header className="pa-page-intro">
-        <p className="font-mono text-sm tracking-[0.16em] text-aluminum">{"// Materials"}</p>
         <h1 className="pa-page-title mt-3 text-bone">Material reference</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-aluminum">PLA comes with the default finish. ABS is available with a default or glossy finish. Ask about black, white, grey or other colours. Current Shop objects are intended for indoor use. Avoid high heat and expect normal printed layer and colour variation.</p>
       </header>
