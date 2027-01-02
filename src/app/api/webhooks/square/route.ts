@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { parseSquarePaymentUpdatedEvent, verifySquareWebhookSignature } from "@/server/adapters/square-webhook";
-import { createSupabaseCheckoutRepository, reviewPaidOrder } from "@/server/adapters/supabase-checkout";
+import { verifyCompletedOrder } from "@/server/adapters/payment-check";
+import { getSquareServerConfigFromEnvironment } from "@/server/config/square";
+import { createSupabaseCheckoutRepository, findPaymentOrder, reviewPaidOrder } from "@/server/adapters/supabase-checkout";
 import { getOptionalSquareCheckoutConfigFromEnvironment, squarePaymentEnvironmentSafe } from "@/server/config/square-checkout";
 
 export const runtime = "nodejs";
@@ -30,6 +32,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const { shippingPostalCode, shippingCountry, ...payment } = event;
+    const expected = await findPaymentOrder(payment.squareOrderId);
+    // A merchant account can receive events for orders outside this storefront.
+    if (!expected || !["pending", "paid"].includes(expected.status)) return NextResponse.json({ received: true });
+    if (payment.paymentStatus === "COMPLETED") {
+      await verifyCompletedOrder(getSquareServerConfigFromEnvironment(), expected, payment.squarePaymentId);
+    }
     await createSupabaseCheckoutRepository().recordPaymentEvent(payment);
     if (payment.paymentStatus === "COMPLETED") {
       await reviewPaidOrder(payment.squareOrderId, shippingPostalCode, shippingCountry);

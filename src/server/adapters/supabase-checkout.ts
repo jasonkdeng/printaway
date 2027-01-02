@@ -175,3 +175,11 @@ export async function reviewPaidOrder(orderId: string, postalCode?: string, coun
   }
   await notifyStudio("order_paid", id);
 }
+
+export async function findPaymentOrder(orderId: string) {
+  const result = await client().from("shop_checkout_orders")
+    .select("id, square_order_id, merchandise_subtotal_minor, shipping_minor, currency, square_payment_id, status")
+    .eq("square_order_id", orderId).maybeSingle();
+  if (result.error) throw new Error("provider_unavailable");
+  return result.data;
+}

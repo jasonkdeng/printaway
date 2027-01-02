@@ -27,3 +27,9 @@ The existing HTTPS relay remains supported. For direct Gmail delivery, use a sep
 - After green CI, record each tested deployment URL and real provider outcome. A green build alone is not launch readiness.
 
 Production starts in inquiry-only mode. PRINTAWAY_LIVE_PAYMENTS and PRINTAWAY_LIVE_UPLOADS each default to false. Each requires explicit approval to enable after the corresponding integration tests. Existing Square and Studio flags are still required.
+
+## Before enabling private intake or card payments
+
+- Keep the reference-uploads bucket private. Use Storage settings to set the per-file limit to 10 MiB (10,485,760 bytes). The application refuses new file grants if the bucket check fails. Verify a real signed upload in isolation and confirm oversized uploads fail at storage. Quarantine is a review state. It does not scan or sanitize CAD files.
+- In Square Sandbox, verify the order returned by RetrieveOrder has the checkout reference, correct location, CAD subtotal plus shipping and tax, zero balance due and one tender matching the signed completed payment. Confirm API permissions include reading orders. An unexpected or incomplete response must leave the order unpaid. Review failed webhook deliveries before fulfillment.
+- Confirm event retries and a real Sandbox order end to end. The developer console sample checks delivery and signature validation only.

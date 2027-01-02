@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { referenceUploadMaxBytes } from "@/features/studio/domain/reference-upload";
 import { studioConfigurationSchema } from "@/features/studio/domain/studio-configuration";
 import type {
   QuoteRepository,
@@ -19,6 +20,10 @@ function client(): SupabaseClient {
   return createClient(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+}
+
+export function privateUploadBucketReady(bucketInfo: { public: boolean; file_size_limit?: number | null } | null) {
+  return bucketInfo?.public === false && bucketInfo.file_size_limit === referenceUploadMaxBytes;
 }
 
 function storagePath(intentId: string, referenceId: string): string {
@@ -81,6 +86,8 @@ export function createSupabaseStudioRepositories(): {
   const referenceRepository: ReferenceUploadRepository = {
     async prepare(intentId, references) {
       if (!references.length) return [];
+      const settings = await supabase.storage.getBucket(bucket);
+      if (settings.error || !privateUploadBucketReady(settings.data)) throw new Error("unsafe_storage_config");
       const records = references.map((reference) => ({
         quote_request_id: intentId,
         reference_id: reference.id,

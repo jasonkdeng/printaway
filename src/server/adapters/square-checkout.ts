@@ -10,7 +10,7 @@ import { variationForColour, type SquareVariationIds } from "@/features/shop/ser
 import type { Money } from "@/lib/currency/money";
 import type { SquareServerConfig } from "@/server/config/square";
 
-const SQUARE_API_VERSION = "2026-05-20";
+export const SQUARE_API_VERSION = "2026-05-20";
 
 const catalogVariationSchema = z.object({
   object: z.object({
@@ -78,7 +78,7 @@ export class SquareCheckoutError extends Error {
   }
 }
 
-function apiBaseUrl(environment: SquareServerConfig["SQUARE_ENVIRONMENT"]): string {
+export function apiBaseUrl(environment: SquareServerConfig["SQUARE_ENVIRONMENT"]): string {
   return environment === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com";
 }
 
